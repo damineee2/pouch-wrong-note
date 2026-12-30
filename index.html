@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>파우치 오답노트</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F7F0ED;
+    --surface: #FFFFFF;
+    --surface-soft: #F3E9E6;
+    --ink: #22171B;
+    --ink-muted: #6E5B62;
+    --line: #E8DBD7;
+    --accent: #C44564;
+    --accent-dark: #A1334E;
+    --accent-soft: #FCEBEF;
+    --win: #237A5E;
+    --win-soft: #E5F4EE;
+    --self: #4F5FB8;
+    --self-soft: #EBF0FC;
+    --warn: #B8652B;
+    --warn-soft: #FDF0E6;
+    --radius: 20px;
+    --radius-sm: 14px;
+    --shadow: 0 10px 30px rgba(56, 28, 37, 0.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #181214;
+      --surface: #251C20;
+      --surface-soft: #31252B;
+      --ink: #F9EFF2;
+      --ink-muted: #BBA7AE;
+      --line: #3C2E34;
+      --accent: #E26B87;
+      --accent-dark: #C8506D;
+      --accent-soft: #3B202A;
+      --win: #64C9A7;
+      --win-soft: #1C352D;
+      --self: #8E9FF0;
+      --self-soft: #252A44;
+      --warn: #F0A36D;
+      --warn-soft: #3A271C;
+      --shadow: 0 12px 34px rgba(0, 0, 0, 0.36);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif; }
+  body { min-height: 100vh; padding: 18px 16px calc(42px + env(safe-area-inset-bottom)); }
+  .shell { max-width: 720px; margin: 0 auto; min-width: 0; }
+
+  .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .brand { display: flex; align-items: center; gap: 8px; font-family: Hahmlet, Pretendard, serif; font-weight: 700; font-size: 16px; color: var(--ink); letter-spacing: -0.02em; cursor: pointer; user-select: none; -webkit-user-select: none; }
+  .brand img { width: 24px; height: 24px; object-fit: contain; }
+  .stats-pill {
+    border: none; background: var(--ink); color: var(--surface);
+    border-radius: 999px; padding: 7px 13px; font-size: 12px; font-weight: 700;
+    cursor: pointer; min-height: 36px; display: none; align-items: center; gap: 6px;
+  }
+
+  .progress-wrap { margin-bottom: 16px; }
+  .progress-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-muted); margin-bottom: 7px; font-weight: 600; }
+  .progress-track { height: 7px; background: var(--line); border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 999px; transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px 20px; box-shadow: var(--shadow); min-width: 0; }
+  .hero { text-align: center; padding: 34px 22px 28px; }
+  .hero-img { width: 88px; height: 88px; object-fit: contain; margin: 0 auto 14px; display: block; }
+  .hero h1 { font-family: Hahmlet, Pretendard, serif; font-size: 28px; line-height: 1.25; margin: 0 0 10px; letter-spacing: -0.03em; }
+  .hero p { font-size: 15px; line-height: 1.55; color: var(--ink-muted); margin: 0 0 20px; }
+  .hero-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 22px; }
+  .chip-static { background: var(--surface-soft); color: var(--ink); font-size: 12px; font-weight: 600; padding: 7px 12px; border-radius: 999px; }
+  .step-preview { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 22px; text-align: left; }
+  .sp-box { background: var(--bg); border: 1px solid var(--line); border-radius: 13px; padding: 11px 10px; }
+  .sp-n { font-size: 11px; font-weight: 800; color: var(--accent); margin-bottom: 3px; }
+  .sp-t { font-size: 12px; font-weight: 700; line-height: 1.3; color: var(--ink); }
+
+  .btn {
+    width: 100%; min-height: 52px; border: none; border-radius: 16px;
+    font-family: Pretendard, sans-serif; font-size: 16px; font-weight: 700;
+    cursor: pointer; transition: transform 0.12s ease, opacity 0.15s ease;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--accent); color: #FFFFFF; }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .btn-win { background: var(--win); color: #FFFFFF; }
+  .btn-primary:disabled, .btn-win:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-soft { background: var(--surface-soft); color: var(--ink); }
+  .btn-row { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; margin-top: 18px; }
+  .btn-row-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+
+  .part-tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px; margin-bottom: 10px; background: var(--accent-soft); color: var(--accent); }
+  .part-tag.win { background: var(--win-soft); color: var(--win); }
+  .part-tag.fail { background: var(--accent-soft); color: var(--accent); }
+  .q-title { font-family: Hahmlet, Pretendard, serif; font-size: 21px; line-height: 1.38; margin: 0 0 8px; letter-spacing: -0.02em; }
+  .q-tip { font-size: 13px; color: var(--ink-muted); background: var(--surface-soft); padding: 9px 12px; border-radius: 12px; margin: 0 0 14px; line-height: 1.45; }
+
+  .options { display: grid; gap: 10px; }
+  .opt-btn {
+    width: 100%; text-align: left; border: 1.5px solid var(--line);
+    background: var(--surface); color: var(--ink); border-radius: var(--radius-sm);
+    padding: 14px 15px; min-height: 54px; font-family: Pretendard, sans-serif;
+    font-size: 15px; line-height: 1.42; cursor: pointer;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .opt-btn:active { transform: scale(0.985); }
+  .opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+  .opt-dot { width: 20px; height: 20px; border-radius: 999px; flex-shrink: 0; border: 1px solid rgba(0,0,0,0.12); }
+
+  .mode-tabs { display: grid; grid-template-columns: 1.35fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .mode-tab {
+    border: 1.5px solid var(--line); background: var(--bg); color: var(--ink-muted);
+    border-radius: 12px; padding: 10px 8px; font-size: 13px; font-weight: 700;
+    cursor: pointer; min-height: 44px; font-family: Pretendard, sans-serif;
+  }
+  .mode-tab.active { border-color: var(--ink); background: var(--surface-soft); color: var(--ink); }
+
+  .lip-search {
+    width: 100%; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink);
+    border-radius: 12px; padding: 11px 13px; font-size: 14px; font-family: Pretendard, sans-serif;
+    margin-bottom: 10px; outline: none;
+  }
+  .lip-search:focus { border-color: var(--accent); background: var(--surface); }
+
+  .filter-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; -webkit-overflow-scrolling: touch; }
+  .filter-strip::-webkit-scrollbar { display: none; }
+  .brand-chip {
+    flex-shrink: 0; border: 1px solid var(--line); background: var(--surface); color: var(--ink-muted);
+    border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; min-height: 34px;
+  }
+  .brand-chip.active { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+
+  .tag-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; -webkit-overflow-scrolling: touch; }
+  .tag-strip::-webkit-scrollbar { display: none; }
+  .hash-chip {
+    flex-shrink: 0; border: 1px solid var(--line); background: var(--bg); color: var(--accent);
+    border-radius: 999px; padding: 5px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer; min-height: 32px;
+  }
+  .hash-chip.active { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+  .card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+  .mini-tag { font-size: 9.5px; font-weight: 700; color: var(--ink-muted); background: var(--surface-soft); padding: 2px 6px; border-radius: 999px; }
+
+  /* 3D Glossy Orb Swatch (inspired by editorial beauty-lab look on light porcelain ground) */
+  .orb {
+    border-radius: 50%;
+    position: relative;
+    box-shadow:
+      inset -6px -8px 14px rgba(0, 0, 0, 0.16),
+      inset 4px 5px 10px rgba(255, 255, 255, 0.55),
+      0 8px 18px rgba(48, 22, 30, 0.14);
+    flex-shrink: 0;
+  }
+  .orb::after {
+    content: "";
+    position: absolute;
+    top: 15%;
+    left: 19%;
+    width: 30%;
+    height: 22%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(255,255,255,0.88) 0%, rgba(255,255,255,0) 72%);
+    transform: rotate(-28deg);
+    pointer-events: none;
+  }
+
+  .swatch-scroll { max-height: 400px; overflow-y: auto; padding-right: 2px; margin-bottom: 14px; }
+  .swatch-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+  @media (min-width: 560px) { .swatch-grid { grid-template-columns: repeat(3, 1fr); } }
+  .swatch-card {
+    border: 1.5px solid var(--line); background: var(--surface); border-radius: 16px;
+    padding: 12px 10px; cursor: pointer; text-align: left; color: var(--ink);
+    display: flex; flex-direction: column; gap: 6px; min-height: 128px; position: relative;
+  }
+  .swatch-card:active { transform: scale(0.97); }
+  .swatch-card.sel-win { border-color: var(--win); background: var(--win-soft); }
+  .swatch-card.sel-fail { border-color: var(--accent); background: var(--accent-soft); }
+  .swatch-card:disabled { opacity: 0.4; cursor: not-allowed; }
+  .swatch-orb-row { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+  .swatch-orb { width: 40px; height: 40px; }
+  .swatch-badge {
+    border-radius: 999px; background: #FFFFFF; font-size: 10px; font-weight: 800; padding: 3px 7px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12); display: none;
+  }
+  .swatch-card.sel-win .swatch-badge { display: inline-block; color: var(--win); }
+  .swatch-card.sel-fail .swatch-badge { display: inline-block; color: var(--accent); }
+  .swatch-brand { font-size: 10px; font-weight: 700; color: var(--ink-muted); }
+  .swatch-name { font-size: 12.5px; font-weight: 700; line-height: 1.28; }
+  .swatch-meta { font-size: 10.5px; color: var(--ink-muted); }
+
+  .picked-banner {
+    display: flex; align-items: center; gap: 10px; background: var(--win-soft);
+    border-radius: 12px; padding: 9px 12px; margin-bottom: 12px; font-size: 12.5px;
+  }
+  .picked-dot { width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0; border: 1px solid rgba(0,0,0,0.08); }
+
+  .sub-label { font-size: 13px; font-weight: 700; margin: 4px 0 8px; color: var(--ink); }
+  .reason-wrap { display: flex; flex-wrap: wrap; gap: 7px; }
+  .reason-chip {
+    border: 1.5px solid var(--line); background: var(--surface); color: var(--ink);
+    border-radius: 999px; padding: 8px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; min-height: 38px;
+  }
+  .reason-chip.selected { border-color: var(--accent); background: var(--accent); color: #FFFFFF; }
+
+  .tone-strip {
+    background: var(--self-soft); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .tone-strip strong { font-size: 14.5px; color: var(--self); }
+  .tone-strip span { font-size: 12px; font-weight: 600; color: var(--ink); }
+
+  .vs-head { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; margin-bottom: 14px; }
+  .vs-item { border-radius: 18px; padding: 14px 11px; text-align: center; border: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; }
+  .vs-item.win { background: var(--win-soft); }
+  .vs-item.fail { background: var(--accent-soft); }
+  .vs-role { font-size: 11px; font-weight: 800; margin-bottom: 8px; }
+  .vs-item.win .vs-role { color: var(--win); }
+  .vs-item.fail .vs-role { color: var(--accent); }
+  .vs-orb { width: 52px; height: 52px; margin-bottom: 9px; }
+  .vs-name { font-size: 12.5px; font-weight: 700; line-height: 1.3; }
+  .vs-meta { font-size: 10.5px; color: var(--ink-muted); margin-top: 2px; }
+  .vs-mid { font-family: Hahmlet, serif; font-weight: 700; font-size: 15px; color: var(--ink-muted); }
+
+  .checklist { display: grid; gap: 8px; }
+  .check-item { display: flex; align-items: flex-start; gap: 8px; font-size: 13.5px; line-height: 1.48; color: var(--ink); }
+  .check-item b { color: var(--win); flex-shrink: 0; font-size: 14px; }
+
+  .hex-card {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 14px;
+    padding: 13px 14px; margin: 12px 0 8px;
+  }
+  .hex-card small { display: block; font-size: 11px; font-weight: 600; color: var(--ink-muted); margin-bottom: 4px; }
+  .hex-code { font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; letter-spacing: 0.04em; color: var(--ink); user-select: text; -webkit-user-select: text; }
+  .hex-note { font-size: 11.5px; color: var(--ink-muted); line-height: 1.45; margin-bottom: 12px; }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .pill-tag { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: var(--surface-soft); color: var(--ink-muted); }
+  .dupe-list { display: grid; gap: 8px; margin-top: 8px; }
+  .dupe-row {
+    display: flex; align-items: center; gap: 10px; background: var(--bg);
+    border: 1px solid var(--line); border-radius: 12px; padding: 9px 11px;
+  }
+  .dupe-orb { width: 32px; height: 32px; }
+  .dupe-info { min-width: 0; flex: 1; }
+  .dupe-info strong { display: block; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dupe-info span { font-size: 11px; color: var(--ink-muted); }
+
+  .res-hero { background: var(--accent-soft); border: 1px solid var(--line); border-radius: 18px; padding: 18px; margin-bottom: 14px; }
+  .res-badge { display: inline-flex; align-items: center; gap: 5px; background: var(--accent); color: #FFFFFF; border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 700; }
+  .res-title { font-family: Hahmlet, Pretendard, serif; font-size: 21px; font-weight: 700; margin: 9px 0 6px; letter-spacing: -0.02em; line-height: 1.32; }
+  .res-summary { font-size: 14px; line-height: 1.55; color: var(--ink); margin: 0; }
+
+  .section-box { border: 1px solid var(--line); border-radius: 16px; padding: 15px 16px; margin-bottom: 13px; background: var(--surface); }
+  .section-title { font-size: 13px; font-weight: 700; color: var(--ink-muted); margin: 0 0 11px; }
+
+  .axis-row { margin-bottom: 13px; }
+  .axis-row:last-child { margin-bottom: 0; }
+  .axis-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+  .axis-top span.diff-flag { color: var(--accent); font-size: 11px; }
+  .axis-track { position: relative; height: 10px; border-radius: 999px; background: var(--surface-soft); }
+  .pin {
+    position: absolute; top: 50%; transform: translate(-50%, -50%);
+    width: 16px; height: 16px; border-radius: 999px; border: 2px solid var(--surface);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.22);
+  }
+  .pin.self { background: var(--self); z-index: 3; width: 12px; height: 12px; }
+  .pin.win { background: var(--win); z-index: 2; }
+  .pin.fail { background: var(--accent); z-index: 1; }
+  .axis-labels { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--ink-muted); margin-top: 4px; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11px; font-weight: 600; color: var(--ink-muted); margin-bottom: 10px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 999px; margin-right: 4px; vertical-align: -1px; }
+
+  .rescue-box { background: var(--warn-soft); border-radius: 14px; padding: 13px 14px; font-size: 13.5px; line-height: 1.5; color: var(--ink); }
+  .rescue-box strong { color: var(--warn); display: block; margin-bottom: 3px; font-size: 12.5px; }
+
+  .rec-list { display: grid; gap: 11px; }
+  .rec-card { border: 1px solid var(--line); border-radius: 18px; padding: 15px; background: var(--bg); display: grid; grid-template-columns: 56px 1fr; gap: 13px; align-items: start; }
+  .rec-swatch { width: 56px; height: 56px; margin-top: 2px; }
+  .rec-match { display: inline-block; font-size: 11px; font-weight: 800; color: var(--win); background: var(--win-soft); padding: 2px 8px; border-radius: 999px; margin-bottom: 4px; }
+  .rec-name { font-size: 14.5px; font-weight: 700; margin: 0 0 3px; }
+  .rec-meta { font-size: 11.5px; color: var(--ink-muted); margin-bottom: 6px; }
+  .rec-why { font-size: 12.5px; line-height: 1.45; color: var(--ink-muted); margin: 0 0 10px; }
+  .rec-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+  .rec-link, .rec-detail-btn {
+    border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 700;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 4px; min-height: 36px; cursor: pointer;
+  }
+  .rec-link { background: var(--ink); color: var(--surface); border: none; }
+  .rec-detail-btn { background: var(--surface); color: var(--ink); border: 1px solid var(--line); font-family: Pretendard, sans-serif; }
+
+  /* Modern Analytics Dashboard Panel (5-tap title) */
+  .stats-panel {
+    margin-top: 16px; border-radius: 22px; padding: 20px; background: var(--surface);
+    border: 1px solid var(--line); box-shadow: var(--shadow); display: none;
+  }
+  .stats-panel.open { display: block; }
+  .dash-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .dash-title { font-family: Hahmlet, Pretendard, serif; font-size: 16px; font-weight: 700; }
+  .dash-badge { font-size: 11px; font-weight: 700; background: var(--surface-soft); color: var(--ink-muted); padding: 4px 9px; border-radius: 999px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 16px; }
+  @media (min-width: 520px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+  .kpi-card { background: var(--bg); border-radius: 14px; padding: 13px 11px; }
+  .kpi-num { font-size: 22px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; }
+  .kpi-num.accent { color: var(--accent); }
+  .kpi-num.win { color: var(--win); }
+  .kpi-lbl { font-size: 11px; font-weight: 600; color: var(--ink-muted); margin-top: 3px; }
+  .dash-section { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .dash-sub { font-size: 12px; font-weight: 700; color: var(--ink); margin-bottom: 9px; }
+  .hbar-row { display: grid; grid-template-columns: 88px 1fr 28px; align-items: center; gap: 8px; margin-bottom: 7px; font-size: 12px; }
+  .hbar-row:last-child { margin-bottom: 0; }
+  .hbar-label { color: var(--ink-muted); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hbar-track { height: 8px; background: var(--surface-soft); border-radius: 999px; overflow: hidden; }
+  .hbar-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width 0.3s ease; }
+  .hbar-fill.win { background: var(--win); }
+  .hbar-val { text-align: right; font-weight: 700; font-size: 11.5px; color: var(--ink); }
+  .csv-box { margin: 6px 0 0; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; white-space: pre-wrap; word-break: break-all; user-select: text; -webkit-user-select: text; color: var(--ink-muted); }
+
+  /* Detail comparison modal */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(20, 12, 16, 0.55); z-index: 120;
+    display: none; align-items: flex-end; justify-content: center; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  @media (min-width: 600px) { .modal-bg { align-items: center; } }
+  .modal-sheet {
+    width: 100%; max-width: 440px; background: var(--surface); border-radius: 22px;
+    padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); max-height: 85vh; overflow-y: auto;
+  }
+  .modal-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+  .modal-close { border: none; background: var(--surface-soft); color: var(--ink); width: 32px; height: 32px; border-radius: 999px; font-size: 16px; font-weight: 700; cursor: pointer; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(20px);
+    background: #24191D; color: #FFFFFF; padding: 11px 16px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease; z-index: 140;
+    white-space: nowrap; box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .footnote { font-size: 11px; color: var(--ink-muted); text-align: center; margin-top: 14px; line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="top-bar">
+    <div class="brand" id="brandTap">
+      <img src="_platform/pictures/lipstick.png" alt="">
+      <span>파우치 오답노트</span>
+    </div>
+    <button class="stats-pill" type="button" id="toggleStatsBtn">지표 <span id="pillRuns">0</span></button>
+  </div>
+
+  <div class="progress-wrap" id="progressWrap" style="display:none">
+    <div class="progress-meta">
+      <span id="progressLabel">Step 1 / 8</span>
+      <span id="progressPct">12%</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+
+  <main id="app"></main>
+
+  <section class="stats-panel" id="statsPanel">
+    <div class="dash-head">
+      <div class="dash-title">파우치 오답노트 리포트</div>
+      <div class="dash-badge">관리자 전용</div>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-num" id="stRuns">0</div><div class="kpi-lbl">진단 완료</div></div>
+      <div class="kpi-card"><div class="kpi-num win" id="stCtr">0%</div><div class="kpi-lbl">올영 클릭률</div></div>
+      <div class="kpi-card"><div class="kpi-num" id="stShare">0%</div><div class="kpi-lbl">공유 클릭률</div></div>
+      <div class="kpi-card"><div class="kpi-num accent" id="stTopAxis">-</div><div class="kpi-lbl">1순위 차이축</div></div>
+    </div>
+    <div class="dash-section">
+      <div class="dash-sub">인생립 vs 실패립, 가장 많이 갈린 축</div>
+      <div id="axisBars"></div>
+    </div>
+    <div class="dash-section">
+      <div class="dash-sub">사람들이 립에 실패하는 이유 TOP</div>
+      <div id="reasonBars"></div>
+    </div>
+    <div class="dash-section">
+      <div class="dash-sub">사용자 후기 · 만족도 피드백</div>
+      <div id="fbSummary" style="font-size:12px;color:var(--ink-muted);line-height:1.55">아직 후기가 없어요.</div>
+    </div>
+    <div class="dash-section">
+      <div class="dash-sub">최근 1줄 로그 (외부 배포 시 구글 시트로 전송)</div>
+      <pre class="csv-box" id="stCsv">진단 완료 후 기록돼요.</pre>
+    </div>
+  </section>
+
+  <p class="footnote">올리브영 인기 립 86종 · 공개 리뷰 및 공식 발색 가이드 기반 상대 좌표 매칭 (MVP)</p>
+</div>
+
+<div class="modal-bg" id="detailModal">
+  <div class="modal-sheet" id="detailSheet"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  const QUESTIONS = [
+    {
+      id: 'bare_lip', part: 'Part 1 · 민낯 체크 (1/3)',
+      title: '거울로 본 화장기 없는 맨입술 색은?',
+      tip: '볼 홍조는 헷갈리기 쉬워서 입술 본연의 색만 자연광·흰 조명에서 봐 주세요.',
+      options: [
+        { label: '살구 · 피치 · 연한 오렌지빛이 섞여 보임', dot: '#E8A58D', scores: { temp: 2 } },
+        { label: '핑크 · 장밋빛 · 살짝 푸른기 도는 붉은빛', dot: '#D98C9F', scores: { temp: -2 } },
+        { label: '혈색이 거의 없는 누드 · 베이지 톤', dot: '#CCAFA5', scores: { temp: 0, chroma: -1 } },
+        { label: '조명마다 달라 보여서 잘 모르겠음', dot: '#D8CFD2', scores: {} }
+      ]
+    },
+    {
+      id: 'bare_contrast', part: 'Part 1 · 민낯 체크 (2/3)',
+      title: '눈동자 · 자연 모발의 대비감은?',
+      tip: '염색·컬러렌즈 전의 원래 색을 떠올려 보면 더 정확해요.',
+      options: [
+        { label: '연한 갈색 · 부드럽고 저대비 인상', dot: '#B6947A', scores: { value: 2, chroma: -1 } },
+        { label: '중간 갈색 · 무난하고 자연스러운 대비', dot: '#735644', scores: { value: 0 } },
+        { label: '거의 검정 · 또렷하고 고대비 인상', dot: '#231D1F', scores: { value: -2, chroma: 1 } },
+        { label: '염색·렌즈 중이라 잘 모르겠음', dot: '#D8CFD2', scores: {} }
+      ]
+    },
+    {
+      id: 'bare_top', part: 'Part 1 · 민낯 체크 (3/3)',
+      title: '민낯일 때 얼굴이 살아나는 기본 상의 색은?',
+      tip: '화장 안 하고 거울 앞에 섰을 때 덜 칙칙해 보이는 쪽을 골라 주세요.',
+      options: [
+        { label: '아이보리 · 크림 · 베이지가 환해 보임', dot: '#F2E5CF', scores: { temp: 2 } },
+        { label: '퓨어 화이트 · 그레이 · 네이비가 깔끔함', dot: '#C9D3E0', scores: { temp: -2 } },
+        { label: '둘 다 크게 안 타고 무난한 편', dot: '#DDD8D3', scores: { temp: 0 } },
+        { label: '잘 모르겠음 (평소엔 검정·흰색만 입음)', dot: '#595457', scores: {} }
+      ]
+    },
+    {
+      id: 'color_temp', part: 'Part 2 · 색감 반응 체크 (1/3)',
+      title: '발랐을 때 얼굴이 덜 뜨고 편한 립 계열은?',
+      tip: '좋아하는 취향보다 "안색이 괜찮아 보이는 색" 기준으로 골라 주세요.',
+      options: [
+        { label: '코랄 · 피치 · 오렌지가 훨씬 착붙', dot: '#E8775E', scores: { temp: 2 } },
+        { label: '핑크 · 로즈 · 플럼이 훨씬 착붙', dot: '#CE5D86', scores: { temp: -2 } },
+        { label: '둘 다 무난, 베이지 · 뉴트럴이 편함', dot: '#C89288', scores: { temp: 0 } },
+        { label: '아직 잘 모르겠음', dot: '#D8CFD2', scores: {} }
+      ]
+    },
+    {
+      id: 'color_value', part: 'Part 2 · 색감 반응 체크 (2/3)',
+      title: '어느 정도 밝기의 립이 제일 잘 받나요?',
+      tip: '너무 어둡거나 너무 허옇게 떠 보였던 기억을 떠올려 보세요.',
+      options: [
+        { label: '밝고 여리한 파스텔 · 연한 색', dot: '#F0B2B9', scores: { value: 2 } },
+        { label: '너무 밝지도 어둡지도 않은 데일리 톤', dot: '#C77A82', scores: { value: 0 } },
+        { label: '진하고 깊이 있는 버건디 · 브릭 · 다크', dot: '#7B2F39', scores: { value: -2 } },
+        { label: '잘 모르겠음', dot: '#D8CFD2', scores: {} }
+      ]
+    },
+    {
+      id: 'color_chroma', part: 'Part 2 · 색감 반응 체크 (3/3)',
+      title: '립의 선명함(채도)은 어떤 쪽이 편한가요?',
+      tip: '제형(촉촉/매트)은 다음 인생립 vs 실패립 단계에서 자동으로 비교돼요!',
+      options: [
+        { label: '쨍하고 선명한 고채도 포인트 색', dot: '#DC2F4C', scores: { chroma: 2 } },
+        { label: '맑고 자연스러운 중간 채도', dot: '#DF6D77', scores: { chroma: 0 } },
+        { label: '회끼 살짝 섞인 차분한 뮤트 · 말린장미', dot: '#AC7C82', scores: { chroma: -2 } },
+        { label: '잘 모르겠음', dot: '#D8CFD2', scores: {} }
+      ]
+    }
+  ];
+
+  // Olive Young verified product line links
+  const OY = {
+    hera_ng: 'https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000177984',
+    hince_md: 'https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000254128',
+    hince_rg: 'https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000202912',
+    muzigae_ig: 'https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000170395',
+    romand_jl: 'https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000001005256',
+    threece_bw: 'https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000148591',
+    bbia_gt: 'https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000207123',
+    dasique_jd: 'https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000224930',
+    etude_fx: 'https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000181619'
+  };
+
+  function oyUrl(item) {
+    if (item.url) return item.url;
+    return 'https://www.oliveyoung.co.kr/store/search/getSearchMain.do?query=' + encodeURIComponent(item.brand + ' ' + item.name);
+  }
+
+  // 97 verified real lip shades across 18 brands
+  const PRODUCTS = [
+    // 헤라 센슈얼 누드 글로스 (6) — 2026 올영 어워즈 / 글로우픽 립글로스 1위
+    { id: 'hr_422', brand: '헤라', name: '센슈얼 누드 글로스 422 란제리', meta: '가을뮤트 · 대표 누드로즈', grad: 'linear-gradient(135deg,#D58A82,#AA635C)', temp: 0.4, value: 0.2, chroma: -0.6, finishScore: 0.95, finish: '누드 글로스', url: OY.hera_ng },
+    { id: 'hr_462', brand: '헤라', name: '센슈얼 누드 글로스 462 스피치리스', meta: '봄라 · 레전드 피치누드', grad: 'linear-gradient(135deg,#E6A08B,#C17965)', temp: 0.7, value: 0.7, chroma: -0.4, finishScore: 0.95, finish: '누드 글로스', url: OY.hera_ng },
+    { id: 'hr_401', brand: '헤라', name: '센슈얼 누드 글로스 401 누디스트', meta: '여쿨뮤트 · 뮤트 핑크누드', grad: 'linear-gradient(135deg,#CFA0A6,#A5767D)', temp: -0.4, value: 0.5, chroma: -0.7, finishScore: 0.95, finish: '누드 글로스', url: OY.hera_ng },
+    { id: 'hr_380', brand: '헤라', name: '센슈얼 누드 글로스 380 체리쉬', meta: '겨쿨브 · 맑은 체리레드', grad: 'linear-gradient(135deg,#CE3A63,#9A2044)', temp: -0.8, value: 0.0, chroma: 0.9, finishScore: 0.95, finish: '누드 글로스', url: OY.hera_ng },
+    { id: 'hr_415', brand: '헤라', name: '센슈얼 누드 글로스 415 브라우니보이', meta: '가을뮤트 · 브라운누드', grad: 'linear-gradient(135deg,#A97062,#7D4B3F)', temp: 0.8, value: -0.4, chroma: -0.6, finishScore: 0.95, finish: '누드 글로스', url: OY.hera_ng },
+    { id: 'hr_470', brand: '헤라', name: '센슈얼 누드 글로스 470 체리콕', meta: '겨쿨브 · 체리콕 글로스', grad: 'linear-gradient(135deg,#A92B4A,#751730)', temp: -0.9, value: -0.5, chroma: 0.8, finishScore: 0.95, finish: '누드 글로스', url: OY.hera_ng },
+
+    // 디올 어딕트 립 글로우 (5) — 백화점 대표 스테디셀러
+    { id: 'dr_001', brand: '디올', name: '어딕트 립 글로우 001 핑크', meta: '여쿨/뉴트럴 · 투명 핑크', grad: 'linear-gradient(135deg,#F0ACC2,#D386A0)', temp: -0.4, value: 0.85, chroma: -0.2, finishScore: 0.75, finish: '립밤 글로우' },
+    { id: 'dr_004', brand: '디올', name: '어딕트 립 글로우 004 코랄', meta: '봄웜 · 생기 코랄밤', grad: 'linear-gradient(135deg,#F19A82,#CE725C)', temp: 0.8, value: 0.7, chroma: 0.3, finishScore: 0.75, finish: '립밤 글로우' },
+    { id: 'dr_007', brand: '디올', name: '어딕트 립 글로우 007 라즈베리', meta: '겨쿨/여쿨 · 맑은 베리밤', grad: 'linear-gradient(135deg,#D85F8A,#AD3863)', temp: -0.8, value: 0.1, chroma: 0.5, finishScore: 0.75, finish: '립밤 글로우' },
+    { id: 'dr_012', brand: '디올', name: '어딕트 립 글로우 012 로즈우드', meta: '가을/뉴트럴 · 데일리 로즈', grad: 'linear-gradient(135deg,#C47D7D,#9A5658)', temp: 0.2, value: 0.1, chroma: -0.5, finishScore: 0.75, finish: '립밤 글로우' },
+    { id: 'dr_025', brand: '디올', name: '어딕트 립 글로우 025 서울스칼렛', meta: '봄웜/뉴트럴 · 코랄레드', grad: 'linear-gradient(135deg,#E26058,#B83A33)', temp: 0.6, value: 0.1, chroma: 0.7, finishScore: 0.75, finish: '립밤 글로우' },
+
+    // 힌스 미러 듀 글로스 (8) — verified!
+    { id: 'hmd_01', brand: '힌스', name: '미러 듀 글로스 01 누 듀', meta: '봄라 · 바닐라 피치 글로스', grad: 'linear-gradient(135deg,#EDB6A2,#D09480)', temp: 0.7, value: 0.9, chroma: -0.6, finishScore: 0.95, finish: '미러 글로스', url: OY.hince_md },
+    { id: 'hmd_02', brand: '힌스', name: '미러 듀 글로스 02 카인드', meta: '봄웜 · 꿀 바닐라 글로스', grad: 'linear-gradient(135deg,#E6AE9A,#C68D79)', temp: 0.6, value: 0.8, chroma: -0.5, finishScore: 0.95, finish: '미러 글로스', url: OY.hince_md },
+    { id: 'hmd_03', brand: '힌스', name: '미러 듀 글로스 03 듀 피치', meta: '웜톤 BEST · 꿀 복숭아', grad: 'linear-gradient(135deg,#F09B82,#D1735B)', temp: 0.9, value: 0.7, chroma: 0.2, finishScore: 0.95, finish: '미러 글로스', url: OY.hince_md },
+    { id: 'hmd_04', brand: '힌스', name: '미러 듀 글로스 04 유스', meta: '뉴트럴/쿨 · 미들 로즈', grad: 'linear-gradient(135deg,#D68899,#AE6073)', temp: -0.2, value: 0.2, chroma: -0.2, finishScore: 0.95, finish: '미러 글로스', url: OY.hince_md },
+    { id: 'hmd_05', brand: '힌스', name: '미러 듀 글로스 05 포지', meta: '여쿨라 · 여리한 쿨핑크', grad: 'linear-gradient(135deg,#EB9CB9,#C87495)', temp: -0.7, value: 0.7, chroma: 0.1, finishScore: 0.95, finish: '미러 글로스', url: OY.hince_md },
+    { id: 'hmd_06', brand: '힌스', name: '미러 듀 글로스 06 듀 로즈', meta: '쿨톤 BEST · 꿀장미', grad: 'linear-gradient(135deg,#CB7A91,#A15169)', temp: -0.6, value: 0.1, chroma: -0.3, finishScore: 0.95, finish: '미러 글로스', url: OY.hince_md },
+    { id: 'hmd_07', brand: '힌스', name: '미러 듀 글로스 07 소울', meta: '가을딥 · 딥 브라운로즈', grad: 'linear-gradient(135deg,#A55E5A,#783B38)', temp: 0.7, value: -0.6, chroma: -0.4, finishScore: 0.95, finish: '미러 글로스', url: OY.hince_md },
+    { id: 'hmd_08', brand: '힌스', name: '미러 듀 글로스 08 언노운', meta: '뉴트럴딥 · 멀멀한 딥', grad: 'linear-gradient(135deg,#995564,#6B3240)', temp: -0.3, value: -0.7, chroma: -0.4, finishScore: 0.95, finish: '미러 글로스', url: OY.hince_md },
+
+    // 무지개맨션 아이시 글로우 (8) — verified!
+    { id: 'mz_01', brand: '무지개맨션', name: '아이시 글로우 01 페탈', meta: '여쿨라 · 여리 누디핑크', grad: 'linear-gradient(135deg,#E7B7BF,#C8959F)', temp: -0.4, value: 0.9, chroma: -0.7, finishScore: 0.9, finish: '아이시 글로우', url: OY.muzigae_ig },
+    { id: 'mz_02', brand: '무지개맨션', name: '아이시 글로우 02 블룸', meta: '여쿨 · 핑크로즈', grad: 'linear-gradient(135deg,#DF88A8,#B85F81)', temp: -0.8, value: 0.4, chroma: 0.2, finishScore: 0.9, finish: '아이시 글로우', url: OY.muzigae_ig },
+    { id: 'mz_03', brand: '무지개맨션', name: '아이시 글로우 03 스웨이', meta: '여쿨뮤트 · 라벤더로즈', grad: 'linear-gradient(135deg,#CC8BA3,#A3627B)', temp: -0.8, value: 0.2, chroma: -0.5, finishScore: 0.9, finish: '아이시 글로우', url: OY.muzigae_ig },
+    { id: 'mz_04', brand: '무지개맨션', name: '아이시 글로우 04 디바인', meta: '쿨톤 메인 · 베리로즈', grad: 'linear-gradient(135deg,#B55574,#86314E)', temp: -0.7, value: -0.4, chroma: 0.2, finishScore: 0.9, finish: '아이시 글로우', url: OY.muzigae_ig },
+    { id: 'mz_05', brand: '무지개맨션', name: '아이시 글로우 05 브리지', meta: '웜톤 BEST · 코랄로즈', grad: 'linear-gradient(135deg,#E68B7E,#C26356)', temp: 0.6, value: 0.5, chroma: -0.1, finishScore: 0.9, finish: '아이시 글로우', url: OY.muzigae_ig },
+    { id: 'mz_06', brand: '무지개맨션', name: '아이시 글로우 06 베러', meta: '봄웜 · 생기 오렌지로즈', grad: 'linear-gradient(135deg,#EE8A6E,#CA6246)', temp: 0.9, value: 0.5, chroma: 0.3, finishScore: 0.9, finish: '아이시 글로우', url: OY.muzigae_ig },
+    { id: 'mz_07', brand: '무지개맨션', name: '아이시 글로우 07 노블', meta: '가을뮤트 · 베이지로즈', grad: 'linear-gradient(135deg,#BA7E79,#905652)', temp: 0.6, value: -0.1, chroma: -0.7, finishScore: 0.9, finish: '아이시 글로우', url: OY.muzigae_ig },
+    { id: 'mz_08', brand: '무지개맨션', name: '아이시 글로우 08 슬레이', meta: '뉴트럴딥 · 차분 레드', grad: 'linear-gradient(135deg,#AC3A49,#7C202D)', temp: -0.1, value: -0.7, chroma: 0.4, finishScore: 0.9, finish: '아이시 글로우', url: OY.muzigae_ig },
+
+    // 어뮤즈 젤핏 틴트 (7)
+    { id: 'am_01', brand: '어뮤즈', name: '젤핏 틴트 01 복숭아 젤리', meta: '봄웜 · 맑은 복숭아', grad: 'linear-gradient(135deg,#F29D87,#D4765E)', temp: 0.8, value: 0.8, chroma: 0.3, finishScore: 0.9, finish: '젤리광' },
+    { id: 'am_02', brand: '어뮤즈', name: '젤핏 틴트 02 헬시 살몬', meta: '봄브 · 선명 코랄', grad: 'linear-gradient(135deg,#F07764,#CC4E3C)', temp: 0.9, value: 0.5, chroma: 0.7, finishScore: 0.9, finish: '젤리광' },
+    { id: 'am_04', brand: '어뮤즈', name: '젤핏 틴트 04 장미 우유', meta: '여쿨라 · 밀키 로즈', grad: 'linear-gradient(135deg,#E796AD,#C36E88)', temp: -0.6, value: 0.6, chroma: -0.1, finishScore: 0.9, finish: '젤리광' },
+    { id: 'am_05', brand: '어뮤즈', name: '젤핏 틴트 05 오트 무화과', meta: '가을뮤트 · 코랄베이지', grad: 'linear-gradient(135deg,#CE8A7F,#A56358)', temp: 0.6, value: 0.2, chroma: -0.6, finishScore: 0.9, finish: '젤리광' },
+    { id: 'am_06', brand: '어뮤즈', name: '젤핏 틴트 06 서울 걸', meta: '여쿨뮤트 · 모브핑크', grad: 'linear-gradient(135deg,#C47E93,#9B566B)', temp: -0.7, value: 0.0, chroma: -0.6, finishScore: 0.9, finish: '젤리광' },
+    { id: 'am_07', brand: '어뮤즈', name: '젤핏 틴트 07 카라멜', meta: '가을웜 · 카라멜 로즈', grad: 'linear-gradient(135deg,#BA7562,#8F4E3E)', temp: 0.8, value: -0.3, chroma: -0.4, finishScore: 0.9, finish: '젤리광' },
+    { id: 'am_08', brand: '어뮤즈', name: '젤핏 틴트 08 고져스 모브', meta: '여쿨/뉴트럴 · 모브', grad: 'linear-gradient(135deg,#B8667D,#8A3E54)', temp: -0.5, value: -0.3, chroma: -0.3, finishScore: 0.9, finish: '젤리광' },
+
+    // 에뛰드 픽싱 틴트 (5)
+    { id: 'et_01', brand: '에뛰드', name: '픽싱 틴트 01 아날로그 로즈', meta: '뉴트럴 · 말린장미 매트', grad: 'linear-gradient(135deg,#C27D82,#98555A)', temp: 0.0, value: -0.1, chroma: -0.5, finishScore: -0.95, finish: '픽싱 매트', url: OY.etude_fx },
+    { id: 'et_03', brand: '에뛰드', name: '픽싱 틴트 03 멜로우 피치', meta: '봄웜 · 피치 매트', grad: 'linear-gradient(135deg,#E69A86,#C2735F)', temp: 0.8, value: 0.6, chroma: -0.2, finishScore: -0.95, finish: '픽싱 매트', url: OY.etude_fx },
+    { id: 'et_04', brand: '에뛰드', name: '픽싱 틴트 04 진저 밀크티', meta: '가을웜 · 진저 베이지', grad: 'linear-gradient(135deg,#C58B73,#9B624C)', temp: 0.9, value: 0.1, chroma: -0.7, finishScore: -0.95, finish: '픽싱 매트', url: OY.etude_fx },
+    { id: 'et_05', brand: '에뛰드', name: '픽싱 틴트 05 미드나잇 모브', meta: '여쿨뮤트 · 쿨 모브', grad: 'linear-gradient(135deg,#AC788B,#825163)', temp: -0.8, value: -0.2, chroma: -0.7, finishScore: -0.95, finish: '픽싱 매트', url: OY.etude_fx },
+    { id: 'et_07', brand: '에뛰드', name: '픽싱 틴트 07 크랜베리 플럼', meta: '겨쿨 · 플럼 매트', grad: 'linear-gradient(135deg,#9E3859,#6E1E38)', temp: -0.9, value: -0.7, chroma: 0.5, finishScore: -0.95, finish: '픽싱 매트', url: OY.etude_fx },
+
+    // 삐아 글로우 틴트 (6)
+    { id: 'bb_00', brand: '삐아', name: '글로우 틴트 00 로지', meta: '뉴트럴 · 장밋빛 MLBB', grad: 'linear-gradient(135deg,#CC7A85,#A3535F)', temp: -0.1, value: 0.1, chroma: -0.3, finishScore: 0.85, finish: '물먹 글로우', url: OY.bbia_gt },
+    { id: 'bb_01', brand: '삐아', name: '글로우 틴트 01 차이', meta: '봄웜 · 피치베이지', grad: 'linear-gradient(135deg,#DA937E,#B46D59)', temp: 0.7, value: 0.4, chroma: -0.4, finishScore: 0.85, finish: '물먹 글로우', url: OY.bbia_gt },
+    { id: 'bb_02', brand: '삐아', name: '글로우 틴트 02 빈티지', meta: '봄/가을 · 코랄 MLBB', grad: 'linear-gradient(135deg,#D67E6F,#AD5749)', temp: 0.6, value: 0.1, chroma: -0.1, finishScore: 0.85, finish: '물먹 글로우', url: OY.bbia_gt },
+    { id: 'bb_03', brand: '삐아', name: '글로우 틴트 03 모브', meta: '여쿨 · 생기 자주모브', grad: 'linear-gradient(135deg,#C46885,#983F5C)', temp: -0.6, value: -0.1, chroma: 0.1, finishScore: 0.85, finish: '물먹 글로우', url: OY.bbia_gt },
+    { id: 'bb_04', brand: '삐아', name: '글로우 틴트 04 시나몬', meta: '가을딥 · 칠리 브라운', grad: 'linear-gradient(135deg,#9E4735,#702B1E)', temp: 1.0, value: -0.8, chroma: -0.1, finishScore: 0.85, finish: '물먹 글로우', url: OY.bbia_gt },
+    { id: 'bb_05', brand: '삐아', name: '글로우 틴트 05 뱅쇼', meta: '겨쿨딥 · 와인빛 레드', grad: 'linear-gradient(135deg,#902944,#5E1529)', temp: -0.9, value: -0.9, chroma: 0.6, finishScore: 0.85, finish: '물먹 글로우', url: OY.bbia_gt },
+
+    // 데이지크 쥬시 듀이 글로우 틴트 (6)
+    { id: 'ds_01', brand: '데이지크', name: '쥬시 듀이 01 피치 글레이스', meta: '봄라 · 여리 피치핑크', grad: 'linear-gradient(135deg,#F0A79D,#CE8177)', temp: 0.5, value: 0.85, chroma: -0.3, finishScore: 0.85, finish: '글로우', url: OY.dasique_jd },
+    { id: 'ds_09', brand: '데이지크', name: '쥬시 듀이 09 단델리온 핑크', meta: '여쿨라 · 맑은 우유핑크', grad: 'linear-gradient(135deg,#EF98B4,#CB7090)', temp: -0.6, value: 0.8, chroma: 0.0, finishScore: 0.85, finish: '글로우', url: OY.dasique_jd },
+    { id: 'ds_11', brand: '데이지크', name: '쥬시 듀이 11 핑크 페탈', meta: '여쿨 · 생기 핑크', grad: 'linear-gradient(135deg,#E27196,#BC4A70)', temp: -0.7, value: 0.4, chroma: 0.4, finishScore: 0.85, finish: '글로우', url: OY.dasique_jd },
+    { id: 'ds_12', brand: '데이지크', name: '쥬시 듀이 12 디핑 베리', meta: '여쿨뮤트 · 베리 핑크', grad: 'linear-gradient(135deg,#C96380,#9C3B58)', temp: -0.7, value: -0.1, chroma: 0.1, finishScore: 0.85, finish: '글로우', url: OY.dasique_jd },
+    { id: 'ds_19', brand: '데이지크', name: '쥬시 듀이 19 메이플 크림', meta: '가을웜 · 밀크티 코랄', grad: 'linear-gradient(135deg,#C6826E,#9D5B49)', temp: 0.8, value: 0.0, chroma: -0.5, finishScore: 0.85, finish: '글로우', url: OY.dasique_jd },
+    { id: 'ds_21', brand: '데이지크', name: '쥬시 듀이 21 멀멀 코랄', meta: '봄/가을 · 멀멀 코랄', grad: 'linear-gradient(135deg,#DF8D82,#B8675D)', temp: 0.6, value: 0.4, chroma: -0.4, finishScore: 0.85, finish: '글로우', url: OY.dasique_jd },
+
+    // 롬앤 (9)
+    { id: 'rm_03', brand: '롬앤', name: '더 쥬시 래스팅 03 베어그레이프', meta: '여쿨/뉴트럴 · 모브 글로우', grad: 'linear-gradient(135deg,#C88591,#9F5F6D)', temp: -0.5, value: 0.0, chroma: -0.5, finishScore: 0.8, finish: '글로우', url: OY.romand_jl },
+    { id: 'rm_06', brand: '롬앤', name: '더 쥬시 래스팅 06 피그피그', meta: '가을/뉴트럴 · 무화과 글로우', grad: 'linear-gradient(135deg,#B55E67,#8B3D47)', temp: 0.2, value: -0.5, chroma: -0.5, finishScore: 0.8, finish: '글로우', url: OY.romand_jl },
+    { id: 'rm_07', brand: '롬앤', name: '더 쥬시 래스팅 07 쥬쥬브', meta: '봄웜/뉴트럴 · 코랄레드', grad: 'linear-gradient(135deg,#DF6F63,#B84B42)', temp: 0.8, value: 0.3, chroma: 0.4, finishScore: 0.8, finish: '글로우', url: OY.romand_jl },
+    { id: 'rm_12', brand: '롬앤', name: '더 쥬시 래스팅 12 체리밤', meta: '겨쿨 · 딥 체리 글로우', grad: 'linear-gradient(135deg,#9E2540,#681326)', temp: -1.0, value: -1.0, chroma: 0.8, finishScore: 0.8, finish: '글로우', url: OY.romand_jl },
+    { id: 'rm_13', brand: '롬앤', name: '더 쥬시 래스팅 13 잇도토리', meta: '가을웜 · 딥 브릭 글로우', grad: 'linear-gradient(135deg,#9E4535,#6F2A1F)', temp: 1.0, value: -1.0, chroma: -0.5, finishScore: 0.8, finish: '글로우', url: OY.romand_jl },
+    { id: 'rm_17', brand: '롬앤', name: '더 쥬시 래스팅 17 플럼콕', meta: '겨쿨 · 딥 플럼 글로우', grad: 'linear-gradient(135deg,#8E2E52,#5B1833)', temp: -1.0, value: -1.0, chroma: 0.8, finishScore: 0.8, finish: '글로우', url: OY.romand_jl },
+    { id: 'rm_47', brand: '롬앤', name: '더 쥬시 래스팅 47 시나몬애플', meta: '가을웜 · 브릭레드 글로우', grad: 'linear-gradient(135deg,#BA4E3D,#873125)', temp: 1.0, value: -0.5, chroma: 0.5, finishScore: 0.8, finish: '글로우', url: OY.romand_jl },
+    { id: 'rm_bp07', brand: '롬앤', name: '블러 퍼지 07 쿨로즈업', meta: '겨쿨/여쿨 · 블러 매트', grad: 'linear-gradient(135deg,#B85471,#8A344E)', temp: -1.0, value: -0.5, chroma: 0.5, finishScore: -0.9, finish: '매트' },
+    { id: 'rm_mb17', brand: '롬앤', name: '글래스팅 멜팅밤 17 베리인블랙', meta: '겨쿨 · 고착색 멜팅밤', grad: 'linear-gradient(135deg,#A4315B,#5D1732)', temp: -1.0, value: -1.0, chroma: 1.0, finishScore: 0.9, finish: '고착색 밤' },
+
+    // 힌스 로 글로우 젤 (7)
+    { id: 'hn_01', brand: '힌스', name: '로 글로우 젤 01 베어', meta: '뉴트럴/가을 · 베이지 젤', grad: 'linear-gradient(135deg,#D5A296,#B17B70)', temp: 0.3, value: 0.4, chroma: -0.8, finishScore: 0.9, finish: '젤 글로우', url: OY.hince_rg },
+    { id: 'hn_02', brand: '힌스', name: '로 글로우 젤 02 로로즈', meta: '봄/뉴트럴 · 로즈 젤', grad: 'linear-gradient(135deg,#D68386,#AF5C61)', temp: 0.4, value: 0.2, chroma: -0.2, finishScore: 0.9, finish: '젤 글로우', url: OY.hince_rg },
+    { id: 'hn_06', brand: '힌스', name: '로 글로우 젤 06 로그레이프', meta: '여쿨뮤트 · 모브 젤', grad: 'linear-gradient(135deg,#B87E95,#8D566C)', temp: -0.8, value: 0.0, chroma: -0.6, finishScore: 0.9, finish: '젤 글로우', url: OY.hince_rg },
+    { id: 'hn_12', brand: '힌스', name: '로 글로우 젤 12 로휘그', meta: '가을뮤트 · 무화과 로즈', grad: 'linear-gradient(135deg,#B46E71,#89474C)', temp: 0.5, value: -0.3, chroma: -0.7, finishScore: 0.9, finish: '젤 글로우', url: OY.hince_rg },
+    { id: 'hn_15', brand: '힌스', name: '로 글로우 젤 15 바이트', meta: '겨쿨딥 · 버건디 젤', grad: 'linear-gradient(135deg,#8E2942,#5C1628)', temp: -0.8, value: -1.0, chroma: 0.7, finishScore: 0.9, finish: '젤 글로우', url: OY.hince_rg },
+    { id: 'hn_16', brand: '힌스', name: '로 글로우 젤 16 로베리', meta: '여쿨 · 베리핑크 젤', grad: 'linear-gradient(135deg,#D67598,#AF4F73)', temp: -0.9, value: 0.5, chroma: 0.3, finishScore: 0.9, finish: '젤 글로우', url: OY.hince_rg },
+    { id: 'hn_17', brand: '힌스', name: '로 글로우 젤 17 로피치', meta: '봄웜 · 피치핑크 젤', grad: 'linear-gradient(135deg,#EE9D8F,#CD7366)', temp: 0.9, value: 0.8, chroma: 0.1, finishScore: 0.9, finish: '젤 글로우', url: OY.hince_rg },
+
+    // 3CE (6)
+    { id: '3ce_ld', brand: '3CE', name: '블러 워터 레이다운', meta: '가을뮤트 · 핑크브라운 매트', grad: 'linear-gradient(135deg,#B57C76,#8A5550)', temp: 0.6, value: -0.4, chroma: -0.8, finishScore: -0.8, finish: '매트', url: OY.threece_bw },
+    { id: '3ce_pg', brand: '3CE', name: '블러 워터 핑크구아바', meta: '봄브/쿨 · 핑크 매트', grad: 'linear-gradient(135deg,#DF748E,#B84E6A)', temp: -0.3, value: 0.5, chroma: 0.7, finishScore: -0.8, finish: '매트', url: OY.threece_bw },
+    { id: '3ce_cm', brand: '3CE', name: '블러 워터 코랄문', meta: '봄웜 · 생기 코랄 매트', grad: 'linear-gradient(135deg,#EB7F6A,#C85A47)', temp: 1.0, value: 0.5, chroma: 0.6, finishScore: -0.8, finish: '매트', url: OY.threece_bw },
+    { id: '3ce_nt', brand: '3CE', name: '블러 워터 나이트토크', meta: '여쿨뮤트 · 모브 매트', grad: 'linear-gradient(135deg,#B68696,#8A5D6D)', temp: -0.8, value: 0.0, chroma: -0.9, finishScore: -0.8, finish: '매트', url: OY.threece_bw },
+    { id: '3ce_sp', brand: '3CE', name: '블러 워터 세피아', meta: '가을딥 · 브릭레드 매트', grad: 'linear-gradient(135deg,#9E3F33,#6E271E)', temp: 1.0, value: -1.0, chroma: 0.3, finishScore: -0.8, finish: '매트', url: OY.threece_bw },
+    { id: '3ce_pb', brand: '3CE', name: '블러 워터 플럼바이트', meta: '겨쿨딥 · 플럼체리 매트', grad: 'linear-gradient(135deg,#7A2642,#4C1327)', temp: -1.0, value: -1.0, chroma: 0.7, finishScore: -0.8, finish: '매트', url: OY.threece_bw },
+
+    // 에스쁘아 (6)
+    { id: 'es_oc', brand: '에스쁘아', name: '꾸뛰르 글레이즈 오드코랄', meta: '봄웜 · 오렌지코랄', grad: 'linear-gradient(135deg,#EC755D,#C74D37)', temp: 1.0, value: 0.4, chroma: 0.7, finishScore: 0.9, finish: '시럽 광택' },
+    { id: 'es_pp', brand: '에스쁘아', name: '꾸뛰르 글레이즈 핑크팝', meta: '봄브/여라 · 팝 핑크', grad: 'linear-gradient(135deg,#F06F97,#CC4872)', temp: -0.2, value: 0.7, chroma: 0.8, finishScore: 0.9, finish: '시럽 광택' },
+    { id: 'es_bb', brand: '에스쁘아', name: '꾸뛰르 글레이즈 볼드베리', meta: '겨쿨 · 베리핑크', grad: 'linear-gradient(135deg,#D44574,#A52450)', temp: -0.9, value: 0.0, chroma: 0.8, finishScore: 0.9, finish: '시럽 광택' },
+    { id: 'es_rs', brand: '에스쁘아', name: '꾸뛰르 글레이즈 로사', meta: '여브/겨쿨 · 로즈레드', grad: 'linear-gradient(135deg,#CE4F70,#9D2E4C)', temp: -0.7, value: 0.0, chroma: 0.6, finishScore: 0.9, finish: '시럽 광택' },
+    { id: 'es_hc', brand: '에스쁘아', name: '꾸뛰르 글레이즈 허쉬드체리', meta: '겨쿨딥 · 딥 체리', grad: 'linear-gradient(135deg,#992943,#64162A)', temp: -0.9, value: -1.0, chroma: 0.6, finishScore: 0.9, finish: '시럽 광택' },
+    { id: 'es_bs', brand: '에스쁘아', name: '꾸뛰르 글레이즈 베리소다', meta: '여쿨/봄 · 맑은 베리핑크', grad: 'linear-gradient(135deg,#DE7B9B,#B75476)', temp: -0.5, value: 0.6, chroma: 0.2, finishScore: 0.9, finish: '시럽 광택' },
+
+    // 라카 (6)
+    { id: 'lk_134', brand: '라카', name: '프루티 글램 134 피치스', meta: '여쿨라 · 미지근 피치핑크', grad: 'linear-gradient(135deg,#E7A3A8,#C47E85)', temp: -0.2, value: 0.8, chroma: -0.3, finishScore: 0.85, finish: '물광 글로우' },
+    { id: 'lk_135', brand: '라카', name: '프루티 글램 135 히피', meta: '봄웜 · 피치레드 물광', grad: 'linear-gradient(135deg,#E67B65,#C45440)', temp: 1.0, value: 0.8, chroma: 0.5, finishScore: 0.85, finish: '물광 글로우' },
+    { id: 'lk_137', brand: '라카', name: '프루티 글램 137 브리즈', meta: '여쿨뮤트 · 쿨베이지', grad: 'linear-gradient(135deg,#C59B9F,#9B7178)', temp: -0.4, value: 0.5, chroma: -0.9, finishScore: 0.85, finish: '물광 글로우' },
+    { id: 'lk_139', brand: '라카', name: '프루티 글램 139 치팅', meta: '여쿨/뉴트럴 · 플럼로즈', grad: 'linear-gradient(135deg,#BC6A7B,#8D4253)', temp: -0.5, value: -0.2, chroma: -0.5, finishScore: 0.85, finish: '물광 글로우' },
+    { id: 'lk_146', brand: '라카', name: '프루티 글램 146 카야딜', meta: '가을웜 · 로즈브라운', grad: 'linear-gradient(135deg,#A97067,#7D4B43)', temp: 0.8, value: -0.5, chroma: -1.0, finishScore: 0.85, finish: '물광 글로우' },
+    { id: 'lk_148', brand: '라카', name: '프루티 글램 148 아사이', meta: '겨쿨딥 · 블랙베리', grad: 'linear-gradient(135deg,#7A324C,#4B182C)', temp: -1.0, value: -1.0, chroma: 0.3, finishScore: 0.85, finish: '물광 글로우' },
+
+    // 컬러그램 (6)
+    { id: 'cg_01', brand: '컬러그램', name: '누디 블러 01 살구살몬', meta: '봄라 · 살구 매트', grad: 'linear-gradient(135deg,#E9A996,#C78370)', temp: 0.9, value: 0.9, chroma: -0.6, finishScore: -1.0, finish: '매트' },
+    { id: 'cg_02', brand: '컬러그램', name: '누디 블러 02 플러핑크', meta: '여라 · 핑크베이지 매트', grad: 'linear-gradient(135deg,#D79BA7,#B07381)', temp: -0.7, value: 0.6, chroma: -0.6, finishScore: -1.0, finish: '매트' },
+    { id: 'cg_03', brand: '컬러그램', name: '누디 블러 03 피그블리', meta: '뉴트럴 · 무화과 매트', grad: 'linear-gradient(135deg,#C48685,#9A5D5E)', temp: 0.1, value: 0.0, chroma: -0.7, finishScore: -1.0, finish: '매트' },
+    { id: 'cg_07', brand: '컬러그램', name: '누디 블러 07 긱로즈', meta: '여쿨뮤트 · 애쉬로즈 매트', grad: 'linear-gradient(135deg,#B8808B,#8F5965)', temp: -0.7, value: -0.2, chroma: -0.8, finishScore: -1.0, finish: '매트' },
+    { id: 'cg_08', brand: '컬러그램', name: '누디 블러 08 힙초콜릿', meta: '가을딥 · 브라운 매트', grad: 'linear-gradient(135deg,#835346,#59342A)', temp: 0.9, value: -1.0, chroma: -0.4, finishScore: -1.0, finish: '매트' },
+    { id: 'cg_22', brand: '컬러그램', name: '누디 블러 22 잔망베이지', meta: '가을뮤트 · 베이지 매트', grad: 'linear-gradient(135deg,#C69B8D,#9D7366)', temp: 0.6, value: 0.0, chroma: -1.0, finishScore: -1.0, finish: '매트' },
+
+    // 딘토 (5)
+    { id: 'dt_205', brand: '딘토', name: '블러글로이 205 유스티티아', meta: '여라 · 맑은 핑크', grad: 'linear-gradient(135deg,#E6A0B0,#C3798B)', temp: -0.6, value: 0.8, chroma: -0.1, finishScore: 0.7, finish: '글로우' },
+    { id: 'dt_211', brand: '딘토', name: '블러글로이 211 베누스', meta: '봄라 · 오렌지코랄', grad: 'linear-gradient(135deg,#EBA088,#C97A62)', temp: 0.9, value: 0.8, chroma: -0.1, finishScore: 0.7, finish: '글로우' },
+    { id: 'dt_219', brand: '딘토', name: '블러글로이 219 아베마리아', meta: '여뮤 · 핑크베이지', grad: 'linear-gradient(135deg,#CCA0AA,#A47782)', temp: -0.6, value: 0.4, chroma: -0.9, finishScore: 0.7, finish: '글로우' },
+    { id: 'dt_222', brand: '딘토', name: '블러글로이 222 피아트룩스', meta: '겨쿨딥 · 플럼레드', grad: 'linear-gradient(135deg,#8D2B49,#5D172E)', temp: -0.9, value: -1.0, chroma: 0.6, finishScore: 0.7, finish: '글로우' },
+    { id: 'dt_229', brand: '딘토', name: '블러글로이 229 디그니타스', meta: '여뮤 · 말린장미', grad: 'linear-gradient(135deg,#BE7C8B,#955565)', temp: -0.7, value: -0.1, chroma: -0.7, finishScore: 0.7, finish: '글로우' },
+
+    // 기타 (5)
+    { id: 'pp_02', brand: '페리페라', name: '무드 글로이 02 쩡신차렷', meta: '봄웜 · 생기 물광', grad: 'linear-gradient(135deg,#EA7569,#C84C45)', temp: 0.8, value: 0.6, chroma: 0.6, finishScore: 0.85, finish: '물광 글로우' },
+    { id: 'pp_09', brand: '페리페라', name: '무드 글로이 09 맘찍로즈', meta: '여쿨/뉴트럴 · 로즈 물광', grad: 'linear-gradient(135deg,#D67F91,#B1586D)', temp: -0.5, value: 0.3, chroma: -0.2, finishScore: 0.85, finish: '물광 글로우' },
+    { id: 'cl_05', brand: '클리오', name: '크리스탈 글램 05 프레쉬체리', meta: '겨쿨브 · 체리레드 꿀광', grad: 'linear-gradient(135deg,#CC2E59,#98193D)', temp: -1.0, value: -0.2, chroma: 1.0, finishScore: 0.9, finish: '꿀광 글로우' },
+    { id: 'fw_v70', brand: '퓌', name: '3D 볼류밍 바닐라 70%', meta: '가을뮤트 · 코랄누드', grad: 'linear-gradient(135deg,#C88A7C,#9F6358)', temp: 0.6, value: 0.2, chroma: -0.8, finishScore: 1.0, finish: '도톰 글로스' },
+    { id: 'as_cc', brand: '얼터너티브', name: '립포션 초코카라멜볼', meta: '가을뮤트 · 카라멜', grad: 'linear-gradient(135deg,#A8725D,#7D4E3D)', temp: 0.8, value: -0.3, chroma: -0.8, finishScore: 1.0, finish: '도톰 글로스' }
+  ];
+
+  const FALLBACKS = [
+    { id: 'fb_warm_light', brand: '컬러 선택', name: '밝은 피치 · 살구 (촉촉)', meta: '봄웜 · 라이트 · 글로우', grad: 'linear-gradient(135deg,#F3A98E,#DE876E)', temp: 0.9, value: 0.8, chroma: 0.1, finishScore: 0.8, finish: '글로우' },
+    { id: 'fb_warm_deep', brand: '컬러 선택', name: '딥 브릭 · 브라운 (매트)', meta: '가을웜 · 딥 · 매트', grad: 'linear-gradient(135deg,#8F3B2E,#5F241D)', temp: 1.0, value: -1.0, chroma: -0.5, finishScore: -0.9, finish: '매트' },
+    { id: 'fb_vivid_warm', brand: '컬러 선택', name: '쨍한 오렌지 · 레드 (틴트)', meta: '봄웜 · 고채도 · 틴트', grad: 'linear-gradient(135deg,#F05336,#C92D18)', temp: 1.0, value: 0.3, chroma: 1.0, finishScore: 0.4, finish: '글로우' },
+    { id: 'fb_cool_mute', brand: '컬러 선택', name: '회끼 모브 · 말린장미 (매트)', meta: '여쿨 · 뮤트 · 매트', grad: 'linear-gradient(135deg,#B5949F,#8C6D79)', temp: -0.8, value: 0.0, chroma: -1.0, finishScore: -0.9, finish: '매트' },
+    { id: 'fb_cool_light', brand: '컬러 선택', name: '맑은 딸기우유 핑크 (글로우)', meta: '여쿨 · 라이트 · 글로우', grad: 'linear-gradient(135deg,#F5B8CE,#E69BB8)', temp: -0.8, value: 0.9, chroma: -0.3, finishScore: 0.8, finish: '글로우' },
+    { id: 'fb_cool_deep', brand: '컬러 선택', name: '진한 체리 · 플럼 (딥)', meta: '겨쿨 · 딥 · 고채도', grad: 'linear-gradient(135deg,#8E2E52,#5B1833)', temp: -1.0, value: -1.0, chroma: 0.9, finishScore: 0.6, finish: '글로우' }
+  ];
+
+  const ALL = [...PRODUCTS, ...FALLBACKS];
+  const BRANDS = ['전체', '헤라', '디올', '롬앤', '힌스', '무지개맨션', '어뮤즈', '데이지크', '삐아', '에뛰드', '3CE', '에스쁘아', '라카', '컬러그램', '딘토', '기타'];
+  const HASH_TAGS = ['#전체', '#글로우', '#매트', '#웜톤', '#쿨톤', '#라이트', '#딥', '#뮤트'];
+  const FAIL_REASONS = ['얼굴이 떠 보임', '칙칙·누래짐', '너무 진함', '각질·주름 부각', '착색 변색', '지속력 아쉬움'];
+
+  let step = 0; // 0 intro, 1..6 self-check, 7 win lip, 8 fail lip, 9 result
+  let answers = {};
+  let winId = null;
+  let failId = null;
+  let selectedReasons = [];
+  let mode = 'real';
+  let brandFilter = '전체';
+  let tagFilter = '#전체';
+  let sortMode = 'popular';
+  let query = '';
+  let clickedRecs = new Set();
+  let lastReport = null;
+
+  const app = document.getElementById('app');
+  const progressWrap = document.getElementById('progressWrap');
+  const progressLabel = document.getElementById('progressLabel');
+  const progressPct = document.getElementById('progressPct');
+  const progressFill = document.getElementById('progressFill');
+  const toastEl = document.getElementById('toast');
+  const modalBg = document.getElementById('detailModal');
+  const modalSheet = document.getElementById('detailSheet');
+
+  function getNum(k) { const n = parseInt(localStorage.getItem(k) || '0', 10); return Number.isNaN(n) ? 0 : n; }
+  function inc(k, d = 1) { const n = getNum(k) + d; localStorage.setItem(k, String(n)); return n; }
+  function showToast(msg) {
+    toastEl.textContent = msg; toastEl.classList.add('show');
+    clearTimeout(showToast._t); showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+  function pctPos(val) { return Math.max(6, Math.min(94, ((val + 1) / 2) * 100)); }
+  function fullName(item) { return item.brand === '컬러 선택' ? item.name : `${item.brand} ${item.name}`; }
+  function extractHex(item) {
+    const m = (item.grad || '').match(/#[0-9A-Fa-f]{6}/g);
+    return (m && m[0]) ? m[0].toUpperCase() : '#C44564';
+  }
+  function orbStyle(item) {
+    const m = (item.grad || '').match(/#[0-9A-Fa-f]{6}/g) || ['#E598A8', '#B85A6E'];
+    const c1 = m[0], c2 = m[1] || m[0];
+    return `background: radial-gradient(circle at 34% 30%, #FFFFFF 0%, ${c1} 28%, ${c2} 92%);`;
+  }
+  function approxPriceTag(brand) {
+    const map = { '헤라': '3만원대 후반', '디올': '4만원대', '롬앤': '1만원대', '삐아': '1만원대', '컬러그램': '1만원대', '에뛰드': '1만원대', '페리페라': '1만원대', '클리오': '1만원대', '힌스': '1만원대 후반', '무지개맨션': '1만원대 후반', '데이지크': '1만원대', '어뮤즈': '2만원대', '3CE': '1만원대 후반', '에스쁘아': '2만원대', '라카': '1만원대 후반', '딘토': '1만원대 후반', '퓌': '1만원대 후반', '얼터너티브': '1만원대 후반' };
+    return map[brand] || '1만원대';
+  }
+
+  function computeSelfTone() {
+    let t = 0, v = 0, c = 0;
+    QUESTIONS.forEach(q => {
+      const idx = answers[q.id];
+      if (idx == null) return;
+      const sc = q.options[idx].scores || {};
+      t += sc.temp || 0; v += sc.value || 0; c += sc.chroma || 0;
+    });
+    const norm = (x, denom) => Math.max(-1, Math.min(1, x / denom));
+    let label = '뉴트럴 밸런스 추정';
+    if (t >= 2) label = v >= 1 ? '봄웜 라이트 추정' : '가을웜 딥·뮤트 추정';
+    else if (t <= -2) label = (c >= 1 && v <= 0) ? '겨울쿨 브라이트 추정' : '여름쿨 뮤트 추정';
+    return { label, temp: norm(t, 4), value: norm(v, 3), chroma: norm(c, 3) };
+  }
+
+  function renderBarRows(rows, fillClass) {
+    const maxV = Math.max(1, ...rows.map(r => r[1]));
+    if (rows.every(r => r[1] === 0)) {
+      return '<div style="font-size:12px;color:var(--ink-muted)">아직 쌓인 데이터가 없어요.</div>';
+    }
+    return rows.map(([lbl, val]) => `
+      <div class="hbar-row">
+        <div class="hbar-label">${lbl}</div>
+        <div class="hbar-track"><div class="hbar-fill ${fillClass || ''}" style="width:${Math.round((val / maxV) * 100)}%"></div></div>
+        <div class="hbar-val">${val}</div>
+      </div>
+    `).join('');
+  }
+
+  function updateStatsUI() {
+    const runs = getNum('lwn3_runs');
+    const ctr = getNum('lwn3_ctr');
+    const sh = getNum('lwn3_shares');
+    document.getElementById('pillRuns').textContent = runs;
+    document.getElementById('stRuns').textContent = runs;
+    document.getElementById('stCtr').textContent = runs ? Math.round((ctr / runs) * 100) + '%' : '0%';
+    document.getElementById('stShare').textContent = runs ? Math.round((sh / runs) * 100) + '%' : '0%';
+
+    const axisRows = [['온도', getNum('lwn3_axis_temp')], ['명도', getNum('lwn3_axis_value')], ['채도', getNum('lwn3_axis_chroma')], ['제형', getNum('lwn3_axis_finishScore')]];
+    const sortedAxes = [...axisRows].sort((a, b) => b[1] - a[1]);
+    document.getElementById('stTopAxis').textContent = sortedAxes[0][1] > 0 ? sortedAxes[0][0] : '-';
+    document.getElementById('axisBars').innerHTML = renderBarRows(sortedAxes, 'win');
+
+    const reasonRows = FAIL_REASONS.map((r, i) => [r, getNum('lwn3_r_' + i)]).sort((a, b) => b[1] - a[1]).slice(0, 4);
+    document.getElementById('reasonBars').innerHTML = renderBarRows(reasonRows, '');
+
+    const fbGood = getNum('lwn3_fb_good');
+    const fbBad = getNum('lwn3_fb_bad');
+    const fbTotal = fbGood + fbBad;
+    let fbNotes = [];
+    try { fbNotes = JSON.parse(localStorage.getItem('lwn3_fb_notes') || '[]'); } catch (_) { fbNotes = []; }
+    const fbEl = document.getElementById('fbSummary');
+    if (fbEl) {
+      if (fbTotal === 0 && fbNotes.length === 0) {
+        fbEl.textContent = '아직 후기가 없어요.';
+      } else {
+        const satPct = fbTotal ? Math.round((fbGood / fbTotal) * 100) : 0;
+        const recent = fbNotes.slice(-5).reverse().map(n => `• [${n.rating === 'good' ? '만족' : '아쉬움'}] ${n.text}`).join('<br>');
+        fbEl.innerHTML = `<strong>만족 ${fbGood} · 아쉬움 ${fbBad} (${satPct}%)</strong>${recent ? '<div style="margin-top:6px">' + recent + '</div>' : ''}`;
+      }
+    }
+    document.getElementById('stCsv').textContent = localStorage.getItem('lwn3_last_csv') || '진단 완료 후 기록돼요.';
+  }
+
+  function analyze(selfTone, winItem, failItem) {
+    const diffs = [
+      { key: 'temp', label: '온도 (쿨 ↔ 웜)', left: '쿨톤', right: '웜톤', d: Math.abs(winItem.temp - failItem.temp), w: winItem.temp, f: failItem.temp, s: selfTone.temp },
+      { key: 'value', label: '명도 (딥 ↔ 라이트)', left: '딥/어두움', right: '라이트/밝음', d: Math.abs(winItem.value - failItem.value), w: winItem.value, f: failItem.value, s: selfTone.value },
+      { key: 'chroma', label: '채도 (뮤트 ↔ 고채도)', left: '뮤트/차분', right: '고채도/쨍함', d: Math.abs(winItem.chroma - failItem.chroma), w: winItem.chroma, f: failItem.chroma, s: selfTone.chroma },
+      { key: 'finishScore', label: '제형 (매트 ↔ 글로우)', left: '매트/보송', right: '글로우/광택', d: Math.abs(winItem.finishScore - failItem.finishScore), w: winItem.finishScore, f: failItem.finishScore, s: null }
+    ];
+    const main = [...diffs].sort((a, b) => b.d - a.d)[0];
+
+    let headline = '', summary = '', rescue = '';
+    if (main.d < 0.35) {
+      headline = '색·제형은 비슷한데 미세한 착색·컨디션 차이!';
+      summary = `두 립 좌표가 꽤 가까워요. 색 자체보다 착색 변색이나 입술 컨디션이 성패를 갈랐을 가능성이 커요.`;
+      rescue = `실패립은 입술 안쪽에만 소량 톡톡 얹고, 인생립이나 투명 립밤으로 경계를 풀어 보세요.`;
+    } else if (main.key === 'temp') {
+      const dir = winItem.temp > failItem.temp ? '따뜻한(웜)' : '차가운(쿨)';
+      headline = `두 립을 가른 한 끗은 '온도(웜·쿨)'!`;
+      summary = `자가진단(${selfTone.label})과 비교해도, 인생립은 더 ${dir} 쪽인데 실패립이 반대 온도로 치우쳐 안색이 떴어요.`;
+      rescue = `실패립 단독 대신 반대 온도기 있는 인생립을 베이스로 깔고 중앙에만 소량 얹어 중화시켜 보세요!`;
+    } else if (main.key === 'value') {
+      const dir = winItem.value > failItem.value ? '밝은(라이트)' : '깊은(딥)';
+      headline = `두 립을 가른 한 끗은 '명도(밝기)'!`;
+      summary = `온도보다 밝기 차이가 훨씬 커요. ${dir} 톤인 인생립 대비 실패립이 너무 ${winItem.value > failItem.value ? '어둡고 무겁게' : '밝고 허옇게'} 올라온 거예요.`;
+      rescue = winItem.value > failItem.value
+        ? `딥한 실패립은 면봉으로 중앙에만 얇게 블러링하고 투명 글로스를 얹어 명도를 올려 보세요.`
+        : `허옇게 뜨는 실패립은 베이스로 깔고, 인생립을 안쪽에 그라데이션해 혈색을 채워 주세요.`;
+    } else if (main.key === 'chroma') {
+      const dir = winItem.chroma > failItem.chroma ? '선명한 고채도' : '차분한 뮤트';
+      headline = `두 립을 가른 한 끗은 '채도(선명함)'!`;
+      summary = `인생립은 ${dir} 쪽인데 실패립은 정반대 채도라 얼굴에서 따로 놀았어요.`;
+      rescue = winItem.chroma > failItem.chroma
+        ? `차분해서 칙칙한 실패립 위에는 인생립을 안쪽 포인트로 얹어 채도를 살짝 끌어올려 보세요.`
+        : `너무 쨍한 실패립은 티슈로 한 번 찍어 낸 뒤 연하게 스머징해 데일리 농도로 낮춰 보세요!`;
+    } else {
+      const dir = winItem.finishScore > failItem.finishScore ? '촉촉한 글로우' : '보송한 매트';
+      headline = `두 립을 가른 한 끗은 '제형(텍스처)'!`;
+      summary = `컬러 방향은 비슷한데, 인생립(${winItem.finish})과 실패립(${failItem.finish})의 제형 차이가 커요. 앞으로는 ${dir} 위주로 고르세요!`;
+      rescue = winItem.finishScore > failItem.finishScore
+        ? `매트 실패립 위에 립밤이나 투명 글로스 한 겹만 얹어 주면 주름·각질 부각이 확 줄어요.`
+        : `번들거리는 실패립은 바르고 10초 뒤 티슈로 광만 가볍게 눌러 내면 예쁜 착색만 남아요!`;
+    }
+
+    const alignNote = Math.abs(selfTone.temp - winItem.temp) <= 0.65
+      ? '자가진단과 인생립 방향이 일치해요!'
+      : '실제 검증된 인생립 기준을 우선 반영했어요.';
+
+    const target = {
+      temp: winItem.temp * 0.7 + selfTone.temp * 0.3,
+      value: winItem.value * 0.7 + selfTone.value * 0.3,
+      chroma: winItem.chroma * 0.7 + selfTone.chroma * 0.3,
+      finishScore: winItem.finishScore
+    };
+    const dist = (a, b) => Math.sqrt(
+      Math.pow((a.temp - b.temp) * 1.25, 2) +
+      Math.pow((a.value - b.value) * 1.0, 2) +
+      Math.pow((a.chroma - b.chroma) * 0.9, 2) +
+      Math.pow((a.finishScore - b.finishScore) * 0.85, 2)
+    );
+    const recs = PRODUCTS
+      .filter(p => p.id !== winItem.id && p.id !== failItem.id)
+      .map(p => {
+        const dT = dist(p, target);
+        const dF = dist(p, failItem);
+        const matchPct = Math.max(60, Math.min(98, Math.round((1 - dT / 4.2) * 100)));
+        return { p, score: dT - dF * 0.3, matchPct };
+      })
+      .sort((a, b) => a.score - b.score)
+      .slice(0, 2);
+
+    return { selfTone, alignNote, winItem, failItem, diffs, main, headline, summary, rescue, recs };
+  }
+
+  function openDetailModal(recObj) {
+    const p = recObj.p;
+    const w = lastReport.winItem;
+    const rows = [
+      ['온도', '쿨톤', '웜톤', w.temp, p.temp],
+      ['명도', '딥', '라이트', w.value, p.value],
+      ['채도', '뮤트', '고채도', w.chroma, p.chroma],
+      ['제형', '매트', '글로우', w.finishScore, p.finishScore]
+    ];
+    // Find 2 nearest dupes to p inside our 86-product DB
+    const pDist = (a, b) => Math.sqrt(
+      Math.pow((a.temp - b.temp) * 1.25, 2) +
+      Math.pow((a.value - b.value) * 1.0, 2) +
+      Math.pow((a.chroma - b.chroma) * 0.9, 2) +
+      Math.pow((a.finishScore - b.finishScore) * 0.65, 2)
+    );
+    const dupes = PRODUCTS
+      .filter(x => x.id !== p.id)
+      .map(x => ({ x, d: pDist(x, p), pct: Math.max(70, Math.min(98, Math.round((1 - pDist(x, p) / 3.8) * 100))) }))
+      .sort((a, b) => a.d - b.d)
+      .slice(0, 2);
+
+    modalSheet.innerHTML = `
+      <div class="modal-top">
+        <div style="display:flex;align-items:center;gap:12px;min-width:0">
+          <div class="orb" style="width:60px;height:60px;${orbStyle(p)}"></div>
+          <div style="min-width:0">
+            <span class="rec-match">매칭률 ${recObj.matchPct}%</span>
+            <div style="font-size:11.5px;font-weight:700;color:var(--ink-muted);margin-top:2px">${p.brand}</div>
+            <h3 style="margin:2px 0 0;font-family:Hahmlet,Pretendard,serif;font-size:18px;line-height:1.25">${p.name}</h3>
+          </div>
+        </div>
+        <button type="button" class="modal-close" id="closeModalBtn">×</button>
+      </div>
+
+      <div class="tag-row">
+        <span class="pill-tag">립</span>
+        <span class="pill-tag">${p.finish}</span>
+        <span class="pill-tag">${approxPriceTag(p.brand)}</span>
+        <span class="pill-tag">올리브영</span>
+      </div>
+
+      <div class="hex-card">
+        <small>대표 발색 기준 근사 컬러 코드 (길게 눌러 복사)</small>
+        <div class="hex-code">${extractHex(p)}</div>
+      </div>
+      <div class="hex-note">화면용 근사값이라 실제 발색은 입술·피부 밑색과 조명에 따라 달라져요.</div>
+
+      <div class="section-title" style="margin-bottom:6px">인생립(${w.brand})과 4축 비교</div>
+      <div class="legend" style="margin-bottom:8px">
+        <span><i style="background:var(--win)"></i>인생립</span>
+        <span><i style="background:var(--self)"></i>추천립</span>
+      </div>
+      ${rows.map(([lbl, l, r, wv, pv]) => `
+        <div class="axis-row">
+          <div class="axis-top"><span>${lbl}</span></div>
+          <div class="axis-track">
+            <span class="pin self" style="left:${pctPos(pv)}%"></span>
+            <span class="pin win" style="left:${pctPos(wv)}%"></span>
+          </div>
+          <div class="axis-labels"><span>${l}</span><span>${r}</span></div>
+        </div>
+      `).join('')}
+
+      <div style="margin-top:16px">
+        <div class="section-title" style="margin-bottom:6px">가까운 듀프 (비슷한 무드)</div>
+        <div class="dupe-list">
+          ${dupes.map(dp => `
+            <div class="dupe-row">
+              <div class="orb dupe-orb" style="${orbStyle(dp.x)}"></div>
+              <div class="dupe-info">
+                <strong>${fullName(dp.x)}</strong>
+                <span>${dp.x.finish} · ${approxPriceTag(dp.x.brand)}</span>
+              </div>
+              <span class="rec-match" style="margin:0">${dp.pct}%</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div style="margin-top:14px;padding:12px;border-radius:14px;background:var(--surface-soft);border:1px solid var(--line)">
+        <a href="${oyUrl(p)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="min-height:46px;font-size:14.5px;text-decoration:none;margin-bottom:8px">올리브영에서 보기 ↗</a>
+        <div style="font-size:11px;font-weight:600;color:var(--ink-muted);margin-bottom:4px">링크 복사</div>
+        <pre style="margin:0;white-space:pre-wrap;word-break:break-all;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--ink-muted);user-select:text;-webkit-user-select:text">${oyUrl(p)}</pre>
+      </div>
+    `;
+    modalBg.classList.add('open');
+    document.getElementById('closeModalBtn').onclick = () => modalBg.classList.remove('open');
+  }
+  modalBg.onclick = e => { if (e.target === modalBg) modalBg.classList.remove('open'); };
+
+  function getTags(item) {
+    const t = [];
+    t.push(item.finishScore >= 0 ? '#글로우' : '#매트');
+    if (item.temp >= 0.35) t.push('#웜톤');
+    else if (item.temp <= -0.35) t.push('#쿨톤');
+    else t.push('#뉴트럴');
+    if (item.value >= 0.45) t.push('#라이트');
+    else if (item.value <= -0.45) t.push('#딥');
+    if (item.chroma <= -0.45) t.push('#뮤트');
+    return t;
+  }
+
+  function matchesBrand(item) {
+    if (brandFilter === '전체') return true;
+    if (brandFilter === '기타') return ['페리페라', '클리오', '퓌', '얼터너티브'].includes(item.brand);
+    return item.brand === brandFilter;
+  }
+
+  // Curated popularity-first tier (Olive Young Awards / Glowpick steady sellers — NOT live daily rank)
+  const BRAND_POP_ORDER = {
+    '롬앤': 1, '헤라': 2, '힌스': 3, '디올': 4, '어뮤즈': 5, '3CE': 6, '라카': 7,
+    '삐아': 8, '데이지크': 9, '에뛰드': 10, '에스쁘아': 11, '딘토': 12,
+    '컬러그램': 13, '무지개맨션': 14, '클리오': 15, '페리페라': 16, '퓌': 17, '얼터너티브': 18
+  };
+  const BEST_IDS = new Set([
+    'hr_422', 'hr_462', 'hr_380', 'hr_401',
+    'dr_001', 'dr_004', 'dr_012', 'dr_025',
+    'rm_03', 'rm_06', 'rm_07', 'rm_13', 'rm_17', 'rm_bp07',
+    'hmd_03', 'hmd_06', 'hn_02', 'hn_06', 'hn_12', 'hn_16',
+    'am_01', 'am_05', 'am_06', '3ce_ld', '3ce_cm', '3ce_sp',
+    'lk_135', 'lk_139', 'bb_00', 'bb_01', 'bb_03', 'ds_09', 'ds_19',
+    'et_01', 'et_04', 'et_05', 'es_bs', 'es_rs', 'dt_205', 'dt_219',
+    'cg_01', 'cg_07', 'mz_03', 'mz_04', 'mz_05', 'cl_05', 'pp_09', 'fw_v70'
+  ]);
+  let heroOnly = false;
+
+  function pickerView(kind) {
+    const isWin = kind === 'win';
+    const pickedId = isWin ? winId : failId;
+    const qLower = query.trim().toLowerCase();
+    const list = mode === 'real' ? PRODUCTS : FALLBACKS;
+    const filtered = list.filter(l => {
+      if (mode === 'real' && !matchesBrand(l)) return false;
+      if (mode === 'real' && tagFilter !== '#전체' && !getTags(l).includes(tagFilter)) return false;
+      if (mode === 'real' && heroOnly && !qLower && !BEST_IDS.has(l.id)) return false;
+      if (!qLower) return true;
+      return (l.brand + ' ' + l.name + ' ' + l.meta + ' ' + getTags(l).join(' ')).toLowerCase().includes(qLower);
+    });
+    if (mode === 'real') {
+      filtered.sort((a, b) => {
+        if (sortMode === 'brand') {
+          return a.brand.localeCompare(b.brand, 'ko') || a.name.localeCompare(b.name, 'ko');
+        }
+        const ba = BEST_IDS.has(a.id) ? 0 : 1;
+        const bb = BEST_IDS.has(b.id) ? 0 : 1;
+        if (ba !== bb) return ba - bb;
+        return (BRAND_POP_ORDER[a.brand] || 99) - (BRAND_POP_ORDER[b.brand] || 99);
+      });
+    }
+    const winObj = ALL.find(x => x.id === winId);
+
+    app.innerHTML = `
+      <section class="card">
+        <div class="part-tag ${isWin ? 'win' : 'fail'}">${isWin ? 'Part 3 · 잘 쓰는 인생립 (7/8)' : 'Part 3 · 사놓고 안 쓰는 실패립 (8/8)'}</div>
+        <h2 class="q-title">${isWin ? '손이 제일 잘 가는 립 1개는?' : '실패했던 립 1개를 골라 주세요'}</h2>
+        <p class="q-tip">${isWin ? '헤라·디올·롬앤·힌스·무지개맨션·어뮤즈 등 18개 브랜드 97종!' : '인생립·자가진단과 3자 비교해서 결정적 차이 한 끗을 찾아드려요.'}</p>
+
+        ${!isWin && winObj ? `
+          <div class="picked-banner">
+            <div class="picked-dot" style="background:${winObj.grad}"></div>
+            <div><strong style="color:var(--win)">인생립 선택됨:</strong> ${fullName(winObj)}</div>
+          </div>
+        ` : ''}
+
+        <div class="mode-tabs">
+          <button type="button" class="mode-tab ${mode === 'real' ? 'active' : ''}" id="tabReal">실제 제품 (${PRODUCTS.length}종)</button>
+          <button type="button" class="mode-tab ${mode === 'fallback' ? 'active' : ''}" id="tabFallback">목록에 없어요 (컬러 선택)</button>
+        </div>
+
+        ${mode === 'real' ? `
+          <input type="search" class="lip-search" id="lipSearch" placeholder="브랜드·호수·태그 검색 (예: 듀 피치, 무지개맨션, #뮤트)" value="${query}">
+          <div class="filter-strip">
+            ${BRANDS.map(b => `<button type="button" class="brand-chip ${brandFilter === b ? 'active' : ''}" data-brand="${b}">${b}</button>`).join('')}
+          </div>
+          <div class="tag-strip">
+            ${HASH_TAGS.map(t => `<button type="button" class="hash-chip ${tagFilter === t ? 'active' : ''}" data-tag="${t}">${t}</button>`).join('')}
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin:-4px 0 8px;gap:6px;flex-wrap:wrap">
+            <span style="font-size:11px;color:var(--ink-muted)">어워즈·리뷰 대표 인기순 (${filtered.length}종)</span>
+            <div style="display:flex;gap:5px">
+              <button type="button" id="heroToggleBtn" style="border:1px solid ${heroOnly ? 'var(--accent)' : 'var(--line)'};background:${heroOnly ? 'var(--accent)' : 'var(--surface)'};color:${heroOnly ? '#fff' : 'var(--ink)'};border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;min-height:28px">${heroOnly ? '베스트만 ON' : '베스트만'}</button>
+              <button type="button" id="sortToggleBtn" style="border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;min-height:28px">${sortMode === 'popular' ? '인기순 ▾' : '브랜드순 ▾'}</button>
+            </div>
+          </div>
+        ` : ''}
+
+        <div class="swatch-scroll">
+          <div class="swatch-grid">
+            ${filtered.map(l => {
+              const sel = pickedId === l.id;
+              const disabled = !isWin && winId === l.id;
+              return `
+                <button type="button" class="swatch-card ${sel ? (isWin ? 'sel-win' : 'sel-fail') : ''}" data-id="${l.id}" ${disabled ? 'disabled' : ''}>
+                  <div class="swatch-orb-row">
+                    <div class="orb swatch-orb" style="${orbStyle(l)}"></div>
+                    <span class="swatch-badge">${isWin ? '인생립' : '실패립'}</span>
+                  </div>
+                  <div class="swatch-brand">${l.brand}</div>
+                  <div class="swatch-name">${l.name}</div>
+                  <div class="swatch-meta">${disabled ? '이미 인생립으로 선택됨' : l.meta}</div>
+                  <div class="card-tags">${getTags(l).slice(0, 2).map(t => `<span class="mini-tag">${t}</span>`).join('')}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+          ${filtered.length === 0 ? '<p class="q-tip">검색 결과가 없어요. <strong>목록에 없어요</strong> 탭에서 비슷한 컬러·제형을 골라 보세요!</p>' : ''}
+        </div>
+
+        ${!isWin ? `
+          <div class="sub-label">왜 손이 안 갔나요? (선택 · 데이터 집계용)</div>
+          <div class="reason-wrap">
+            ${FAIL_REASONS.map(r => `<button type="button" class="reason-chip ${selectedReasons.includes(r) ? 'selected' : ''}" data-r="${r}">${r}</button>`).join('')}
+          </div>
+        ` : ''}
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-soft" id="backBtn">이전</button>
+          <button type="button" class="btn ${isWin ? 'btn-win' : 'btn-primary'}" id="nextBtn" ${!pickedId ? 'disabled' : ''}>
+            ${isWin ? '다음: 실패립 고르기' : '3자 교차 결과 보기'}
+          </button>
+        </div>
+      </section>
+    `;
+
+    document.getElementById('tabReal').onclick = () => { mode = 'real'; render(); };
+    document.getElementById('tabFallback').onclick = () => { mode = 'fallback'; render(); };
+    const sEl = document.getElementById('lipSearch');
+    if (sEl) {
+      sEl.oninput = e => {
+        query = e.target.value; render();
+        const ns = document.getElementById('lipSearch');
+        if (ns) { ns.focus(); ns.setSelectionRange(query.length, query.length); }
+      };
+    }
+    app.querySelectorAll('.brand-chip').forEach(b => b.onclick = () => { brandFilter = b.dataset.brand; render(); });
+    app.querySelectorAll('.hash-chip').forEach(h => h.onclick = () => { tagFilter = h.dataset.tag; render(); });
+    const heroBtn = document.getElementById('heroToggleBtn');
+    if (heroBtn) heroBtn.onclick = () => { heroOnly = !heroOnly; render(); };
+    const sortBtn = document.getElementById('sortToggleBtn');
+    if (sortBtn) sortBtn.onclick = () => { sortMode = sortMode === 'popular' ? 'brand' : 'popular'; render(); };
+    app.querySelectorAll('.swatch-card').forEach(c => c.onclick = () => {
+      if (isWin) winId = c.dataset.id; else failId = c.dataset.id;
+      render();
+    });
+    if (!isWin) {
+      app.querySelectorAll('.reason-chip').forEach(c => c.onclick = () => {
+        const r = c.dataset.r;
+        if (selectedReasons.includes(r)) selectedReasons = selectedReasons.filter(x => x !== r);
+        else selectedReasons.push(r);
+        render();
+      });
+    }
+    document.getElementById('backBtn').onclick = () => { query = ''; brandFilter = '전체'; tagFilter = '#전체'; mode = 'real'; step--; render(); };
+    document.getElementById('nextBtn').onclick = () => {
+      query = ''; brandFilter = '전체'; tagFilter = '#전체'; mode = 'real';
+      if (isWin) { step = 8; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      else {
+        const selfTone = computeSelfTone();
+        const w = ALL.find(x => x.id === winId);
+        const f = ALL.find(x => x.id === failId);
+        lastReport = analyze(selfTone, w, f);
+        clickedRecs.clear();
+        inc('lwn3_runs', 1);
+        inc('lwn3_axis_' + lastReport.main.key, 1);
+        selectedReasons.forEach(r => { const idx = FAIL_REASONS.indexOf(r); if (idx >= 0) inc('lwn3_r_' + idx, 1); });
+        const now = new Date().toISOString().slice(0, 16).replace('T', ' ');
+        localStorage.setItem('lwn3_last_csv', `${now} | TONE:${selfTone.label} | WIN:${fullName(w)} | FAIL:${fullName(f)} | DIFF:${lastReport.main.key} | REASONS:${selectedReasons.join(',') || '미선택'}`);
+        updateStatsUI();
+        step = 9; render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    };
+  }
+
+  function render() {
+    if (step === 0) {
+      progressWrap.style.display = 'none';
+      app.innerHTML = `
+        <section class="card hero">
+          <img class="hero-img" src="_platform/pictures/lipstick.png" alt="립스틱">
+          <h1>파우치 오답노트</h1>
+          <p><strong>민낯 3 + 색감 3 자가진단</strong>에<br><strong>인생립 1개 vs 실패립 1개</strong> 비교를 더해, 내 립이 망한 진짜 한 끗을 찾아드려요.</p>
+          <div class="step-preview">
+            <div class="sp-box"><div class="sp-n">STEP 1</div><div class="sp-t">민낯3 + 색감3 자가진단</div></div>
+            <div class="sp-box"><div class="sp-n">STEP 2</div><div class="sp-t">인생립 vs 실패립 선택</div></div>
+            <div class="sp-box"><div class="sp-n">RESULT</div><div class="sp-t">올영 연결 · 맞춤 추천</div></div>
+          </div>
+          <div class="hero-chips">
+            <span class="chip-static">올영 인기 립 86종</span>
+            <span class="chip-static">힌스·무지개맨션·어뮤즈</span>
+            <span class="chip-static">올영 바로 연결</span>
+          </div>
+          <button class="btn btn-primary" type="button" id="startBtn">진단 시작하기</button>
+        </section>
+      `;
+      document.getElementById('startBtn').onclick = () => {
+        answers = {}; winId = null; failId = null; selectedReasons = []; query = ''; brandFilter = '전체'; mode = 'real';
+        step = 1; render();
+      };
+      return;
+    }
+
+    progressWrap.style.display = 'block';
+    const total = 8;
+    const pct = step === 9 ? 100 : Math.round((step / total) * 100);
+    progressFill.style.width = pct + '%';
+    progressPct.textContent = step === 9 ? '완료!' : pct + '%';
+
+    if (step >= 1 && step <= 6) {
+      const q = QUESTIONS[step - 1];
+      progressLabel.textContent = `${q.part.split('·')[0].trim()} ${step} / ${total}`;
+      const chosen = answers[q.id];
+      app.innerHTML = `
+        <section class="card">
+          <div class="part-tag">${q.part}</div>
+          <h2 class="q-title">${q.title}</h2>
+          <p class="q-tip">${q.tip}</p>
+          <div class="options">
+            ${q.options.map((o, i) => `
+              <button type="button" class="opt-btn ${chosen === i ? 'selected' : ''}" data-idx="${i}">
+                <span class="opt-dot" style="background:${o.dot}"></span>
+                <span>${o.label}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-soft" id="backBtn">이전</button>
+            <button type="button" class="btn btn-primary" id="nextBtn" ${chosen == null ? 'disabled' : ''}>다음</button>
+          </div>
+        </section>
+      `;
+      app.querySelectorAll('.opt-btn').forEach(btn => { btn.onclick = () => { answers[q.id] = parseInt(btn.dataset.idx, 10); render(); }; });
+      document.getElementById('backBtn').onclick = () => { step--; render(); };
+      document.getElementById('nextBtn').onclick = () => { step++; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+      return;
+    }
+
+    if (step === 7 || step === 8) {
+      progressLabel.textContent = step === 7 ? '인생립 선택 7 / 8' : '실패립 선택 8 / 8';
+      pickerView(step === 7 ? 'win' : 'fail');
+      return;
+    }
+
+    if (step === 9 && lastReport) {
+      progressLabel.textContent = '3자 교차 비교 리포트';
+      const r = lastReport;
+      app.innerHTML = `
+        <section class="card">
+          <div class="tone-strip">
+            <strong>자가진단: ${r.selfTone.label}</strong>
+            <span>${r.alignNote}</span>
+          </div>
+
+          <div class="vs-head">
+            <div class="vs-item win">
+              <div class="vs-role">✓ 인생립</div>
+              <div class="orb vs-orb" style="${orbStyle(r.winItem)}"></div>
+              <div class="vs-name">${fullName(r.winItem)}</div>
+              <div class="vs-meta">${r.winItem.finish}</div>
+            </div>
+            <div class="vs-mid">VS</div>
+            <div class="vs-item fail">
+              <div class="vs-role">✕ 실패립</div>
+              <div class="orb vs-orb" style="${orbStyle(r.failItem)}"></div>
+              <div class="vs-name">${fullName(r.failItem)}</div>
+              <div class="vs-meta">${r.failItem.finish}</div>
+            </div>
+          </div>
+
+          <div class="res-hero">
+            <div class="res-badge">결정적 차이 1순위 · ${r.main.label.split(' ')[0]}</div>
+            <div class="res-title">${r.headline}</div>
+            <p class="res-summary">${r.summary}</p>
+          </div>
+
+          <div class="section-box">
+            <div class="section-title">자가진단 × 인생립 × 실패립 4축 비교</div>
+            <div class="legend">
+              <span><i style="background:var(--self)"></i>자가진단</span>
+              <span><i style="background:var(--win)"></i>인생립</span>
+              <span><i style="background:var(--accent)"></i>실패립</span>
+            </div>
+            ${r.diffs.map(ax => `
+              <div class="axis-row">
+                <div class="axis-top">
+                  <span>${ax.label}</span>
+                  ${ax.key === r.main.key ? '<span class="diff-flag">가장 큰 차이!</span>' : ''}
+                </div>
+                <div class="axis-track">
+                  ${ax.s !== null ? `<span class="pin self" style="left:${pctPos(ax.s)}%"></span>` : ''}
+                  <span class="pin fail" style="left:${pctPos(ax.f)}%"></span>
+                  <span class="pin win" style="left:${pctPos(ax.w)}%"></span>
+                </div>
+                <div class="axis-labels"><span>${ax.left}</span><span>${ax.right}</span></div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="section-box">
+            <div class="section-title">실패 없는 컬러 고르는 법 · 체크리스트</div>
+            <div class="checklist">
+              <div class="check-item"><b>✓</b><span><strong>온도:</strong> ${r.winItem.temp >= 0 ? '피치·코랄·브릭 계열 우선 (푸른기 많은 플럼·라벤더 주의)' : '로즈·베리·모브 계열 우선 (노란기 많은 오렌지·브릭 주의)'}</span></div>
+              <div class="check-item"><b>✓</b><span><strong>명도·채도:</strong> ${r.winItem.value >= 0.2 ? '밝고 여리한 라이트~미들 톤' : '차분한 미들~딥 톤'} + ${r.winItem.chroma >= 0.2 ? '생기 있는 중~고채도' : '부드러운 뮤트·MLBB'}</span></div>
+              <div class="check-item"><b>✓</b><span><strong>제형:</strong> 실패립(${r.failItem.finish}) 대신 <strong>${r.winItem.finish}</strong> 계열로 고르기</span></div>
+            </div>
+          </div>
+
+          <div class="section-box">
+            <div class="rescue-box">
+              <strong>실패립 안 버리고 살리는 1줄 팁</strong>
+              ${r.rescue}
+            </div>
+          </div>
+
+          <div class="section-box">
+            <div class="section-title">내 톤 + 인생립 조합에 가장 가까운 추천 2종</div>
+            <div class="rec-list">
+              ${r.recs.map((c, idx) => `
+                <div class="rec-card">
+                  <div class="orb rec-swatch" style="${orbStyle(c.p)}"></div>
+                  <div>
+                    <div class="rec-match">매칭률 ${c.matchPct}%</div>
+                    <div class="rec-name">${fullName(c.p)}</div>
+                    <div class="rec-meta">${c.p.meta} · ${approxPriceTag(c.p.brand)}</div>
+                    <div class="tag-row" style="margin:6px 0 9px">
+                      <span class="pill-tag">${c.p.finish}</span>
+                      <span class="pill-tag">${extractHex(c.p)}</span>
+                    </div>
+                    <div class="rec-actions">
+                      <a class="rec-link" href="${oyUrl(c.p)}" target="_blank" rel="noopener" data-rec="${c.p.id}">올영 · 듀프 보기</a>
+                      <button type="button" class="rec-detail-btn" data-detail="${idx}">인생립과 비교</button>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="section-box" id="fbBox">
+            <div class="section-title">이번 진단 어땠나요? (1초 피드백)</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px">
+              <button type="button" class="reason-chip" id="fbGoodBtn" style="min-height:42px;border-radius:12px;font-weight:700">만족해요 👍</button>
+              <button type="button" class="reason-chip" id="fbBadBtn" style="min-height:42px;border-radius:12px;font-weight:700">아쉬워요 👎</button>
+            </div>
+            <input type="text" id="fbInput" class="lip-search" style="margin-bottom:8px" placeholder="빠진 립·호수나 한 줄 의견 남기기 (선택)" maxlength="120">
+            <button type="button" class="btn btn-soft" id="fbSubmitBtn" style="min-height:44px;font-size:13.5px" disabled>피드백 저장하기</button>
+          </div>
+
+          <div class="btn-row-equal">
+            <button type="button" class="btn btn-soft" id="retryBtn">다시 테스트</button>
+            <button type="button" class="btn btn-primary" id="shareBtn">결과 공유 텍스트</button>
+          </div>
+          <div id="shareBox" style="display:none;margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--surface-soft);border:1px solid var(--line)">
+            <div style="font-size:12px;font-weight:700;color:var(--ink-muted);margin-bottom:6px">길게 눌러 복사해서 카톡·스토리에 공유해 보세요!</div>
+            <pre id="shareText" style="margin:0;white-space:pre-wrap;font-family:Pretendard,sans-serif;font-size:13px;line-height:1.5;color:var(--ink);user-select:text;-webkit-user-select:text"></pre>
+          </div>
+        </section>
+      `;
+
+      app.querySelectorAll('.rec-link').forEach(a => {
+        a.onclick = e => {
+          const id = a.dataset.rec;
+          const idx = r.recs.findIndex(x => x.p.id === id);
+          if (!clickedRecs.has(id)) {
+            clickedRecs.add(id); inc('lwn3_ctr', 1); updateStatsUI();
+          }
+          // Real web deployment: let the anchor open Olive Young directly in a new tab
+          showToast('올리브영 페이지로 이동해요!');
+        };
+      });
+      app.querySelectorAll('.rec-detail-btn').forEach(btn => {
+        btn.onclick = () => openDetailModal(r.recs[parseInt(btn.dataset.detail, 10)]);
+      });
+      // Feedback card handlers
+      let fbRating = null;
+      const fbGoodBtn = document.getElementById('fbGoodBtn');
+      const fbBadBtn = document.getElementById('fbBadBtn');
+      const fbInput = document.getElementById('fbInput');
+      const fbSubmitBtn = document.getElementById('fbSubmitBtn');
+      const syncFb = () => {
+        fbGoodBtn.classList.toggle('selected', fbRating === 'good');
+        fbBadBtn.classList.toggle('selected', fbRating === 'bad');
+        fbSubmitBtn.disabled = !fbRating;
+      };
+      fbGoodBtn.onclick = () => { fbRating = 'good'; syncFb(); };
+      fbBadBtn.onclick = () => { fbRating = 'bad'; syncFb(); };
+      fbSubmitBtn.onclick = () => {
+        if (!fbRating) return;
+        inc(fbRating === 'good' ? 'lwn3_fb_good' : 'lwn3_fb_bad', 1);
+        const txt = (fbInput.value || '').trim();
+        if (txt) {
+          let notes = [];
+          try { notes = JSON.parse(localStorage.getItem('lwn3_fb_notes') || '[]'); } catch (_) { notes = []; }
+          notes.push({ rating: fbRating, text: txt, at: new Date().toISOString().slice(0, 16) });
+          localStorage.setItem('lwn3_fb_notes', JSON.stringify(notes.slice(-30)));
+        }
+        updateStatsUI();
+        document.getElementById('fbBox').innerHTML = '<div style="text-align:center;padding:8px 4px;font-size:13.5px;font-weight:700;color:var(--win)">소중한 피드백 고마워요! 관리자 리포트에 기록됐어요.</div>';
+        showToast('피드백이 저장됐어요!');
+      };
+      document.getElementById('retryBtn').onclick = () => {
+        answers = {}; winId = null; failId = null; selectedReasons = []; query = ''; brandFilter = '전체'; mode = 'real';
+        step = 1; render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+      document.getElementById('shareBtn').onclick = () => {
+        inc('lwn3_shares', 1); updateStatsUI();
+        const txt = `[파우치 오답노트 결과]\n• 자가진단: ${r.selfTone.label}\n• 인생립: ${fullName(r.winItem)}\n• 실패립: ${fullName(r.failItem)}\n• 결정적 차이: ${r.headline}\n• 추천: ${r.recs.map(x => `${fullName(x.p)} (${x.matchPct}%)`).join(' / ')}`;
+        const box = document.getElementById('shareBox');
+        document.getElementById('shareText').textContent = txt;
+        box.style.display = 'block';
+        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        showToast('공유 텍스트가 열렸어요! 길게 눌러 복사하세요');
+      };
+    }
+  }
+
+  const statsBtn = document.getElementById('toggleStatsBtn');
+  const statsPanel = document.getElementById('statsPanel');
+  let tapCount = 0, tapTimer = null;
+  if (new URLSearchParams(window.location.search).get('admin') === '1') {
+    statsBtn.style.display = 'inline-flex';
+  }
+  document.getElementById('brandTap').onclick = () => {
+    tapCount++; clearTimeout(tapTimer);
+    tapTimer = setTimeout(() => { tapCount = 0; }, 1400);
+    if (tapCount >= 5) {
+      tapCount = 0;
+      if (statsPanel.classList.contains('open')) {
+        statsPanel.classList.remove('open'); statsBtn.style.display = 'none';
+      } else {
+        statsBtn.style.display = 'inline-flex'; statsPanel.classList.add('open');
+        updateStatsUI(); showToast('관리자 대시보드가 열렸어요!');
+      }
+    }
+  };
+  statsBtn.onclick = () => { statsPanel.classList.toggle('open'); updateStatsUI(); };
+
+  updateStatsUI();
+  render();
+})();
+</script>
+</body>
+</html>
