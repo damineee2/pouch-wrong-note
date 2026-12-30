@@ -351,7 +351,17 @@
 <div class="shell">
   <div class="top-bar">
     <div class="brand" id="brandTap">
-      <img src="_platform/pictures/lipstick.png" alt="">
+      <svg width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true" style="flex-shrink:0">
+        <defs>
+          <radialGradient id="brandOrb" cx="35%" cy="28%" r="70%">
+            <stop offset="0%" stop-color="#FFE3EA"/>
+            <stop offset="40%" stop-color="#E56A8A"/>
+            <stop offset="100%" stop-color="#9A2D49"/>
+          </radialGradient>
+        </defs>
+        <circle cx="32" cy="32" r="28" fill="url(#brandOrb)"/>
+        <ellipse cx="23" cy="21" rx="8" ry="4.5" transform="rotate(-26 23 21)" fill="#FFFFFF" fill-opacity="0.58"/>
+      </svg>
       <span>파우치 오답노트</span>
     </div>
     <button class="stats-pill" type="button" id="toggleStatsBtn">지표 <span id="pillRuns">0</span></button>
@@ -714,6 +724,20 @@
         <div class="hbar-val">${val}</div>
       </div>
     `).join('');
+  }
+
+  // Google Sheets Web App endpoint (paste Apps Script /exec URL to enable central collection)
+  const SHEET_ENDPOINT = '';
+  function sendSheetEvent(payload) {
+    if (!SHEET_ENDPOINT) return;
+    try {
+      fetch(SHEET_ENDPOINT, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      }).catch(() => {});
+    } catch (_) {}
   }
 
   function updateStatsUI() {
@@ -1091,6 +1115,17 @@
         selectedReasons.forEach(r => { const idx = FAIL_REASONS.indexOf(r); if (idx >= 0) inc('lwn3_r_' + idx, 1); });
         const now = new Date().toISOString().slice(0, 16).replace('T', ' ');
         localStorage.setItem('lwn3_last_csv', `${now} | TONE:${selfTone.label} | WIN:${fullName(w)} | FAIL:${fullName(f)} | DIFF:${lastReport.main.key} | REASONS:${selectedReasons.join(',') || '미선택'}`);
+        sendSheetEvent({
+          type: 'diagnosis',
+          at: now,
+          tone: selfTone.label,
+          win: fullName(w),
+          fail: fullName(f),
+          diff: lastReport.main.key,
+          reasons: selectedReasons.join(', ') || '미선택',
+          rating: '',
+          comment: ''
+        });
         updateStatsUI();
         step = 9; render(); window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -1102,7 +1137,24 @@
       progressWrap.style.display = 'none';
       app.innerHTML = `
         <section class="card hero">
-          <img class="hero-img" src="_platform/pictures/lipstick.png" alt="립스틱">
+          <svg class="hero-img" width="88" height="88" viewBox="0 0 120 120" fill="none" role="img" aria-label="파우치 오답노트 립 오브">
+            <defs>
+              <radialGradient id="heroOrb" cx="34%" cy="26%" r="72%">
+                <stop offset="0%" stop-color="#FFE8EE"/>
+                <stop offset="32%" stop-color="#F28FA6"/>
+                <stop offset="68%" stop-color="#C44564"/>
+                <stop offset="100%" stop-color="#7F1D37"/>
+              </radialGradient>
+              <radialGradient id="heroShadow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#7F1D37" stop-opacity="0.28"/>
+                <stop offset="100%" stop-color="#7F1D37" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="60" cy="102" rx="34" ry="8" fill="url(#heroShadow)"/>
+            <circle cx="60" cy="54" r="42" fill="url(#heroOrb)"/>
+            <ellipse cx="44" cy="36" rx="14" ry="7.5" transform="rotate(-28 44 36)" fill="#FFFFFF" fill-opacity="0.62"/>
+            <circle cx="76" cy="70" r="5" fill="#FFD1DC" fill-opacity="0.45"/>
+          </svg>
           <h1>파우치 오답노트</h1>
           <p><strong>민낯 3 + 색감 3 자가진단</strong>에<br><strong>인생립 1개 vs 실패립 1개</strong> 비교를 더해, 내 립이 망한 진짜 한 끗을 찾아드려요.</p>
           <div class="step-preview">
@@ -1319,6 +1371,17 @@
           notes.push({ rating: fbRating, text: txt, at: new Date().toISOString().slice(0, 16) });
           localStorage.setItem('lwn3_fb_notes', JSON.stringify(notes.slice(-30)));
         }
+        sendSheetEvent({
+          type: 'feedback',
+          at: new Date().toISOString().slice(0, 16).replace('T', ' '),
+          tone: lastReport && lastReport.selfTone ? lastReport.selfTone.label : '',
+          win: lastReport && lastReport.winItem ? fullName(lastReport.winItem) : '',
+          fail: lastReport && lastReport.failItem ? fullName(lastReport.failItem) : '',
+          diff: lastReport && lastReport.main ? lastReport.main.key : '',
+          reasons: '',
+          rating: fbRating === 'good' ? '만족' : '아쉬움',
+          comment: txt
+        });
         updateStatsUI();
         document.getElementById('fbBox').innerHTML = '<div style="text-align:center;padding:8px 4px;font-size:13.5px;font-weight:700;color:var(--win)">소중한 피드백 고마워요! 관리자 리포트에 기록됐어요.</div>';
         showToast('피드백이 저장됐어요!');
